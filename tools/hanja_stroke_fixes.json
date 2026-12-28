@@ -1,0 +1,374 @@
+{
+  "fixes": [
+    {
+      "char": "之",
+      "source": "animcjk-zhhant",
+      "source_sha256": "7589c92b152646704b9d5b0e52fc4cf3f3f36fe6b7576524725a52ef09e2aa23",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "今",
+      "source": "animcjk-ja-2026-12",
+      "source_sha256": "876361803ea3e345464a1fd5b17d64087199624f754166335e9cd8edeaf48dfa",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "免",
+      "source": "animcjk-zhhant",
+      "source_sha256": "2412f7f530deee5a8645550cb3d15c7d0840dd017ab62f51635bb1e727dc8f78",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "勉",
+      "source": "animcjk-zhhant",
+      "source_sha256": "edc20ba4dc0a4fa21c97e888102994306853d29be13b8685757d4dd278074f80",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "包",
+      "source": "animcjk-zhhant",
+      "source_sha256": "3c55927b8242646a11790dcd1b8ef9a75a3464ee079cdfad6b744814f85bb18b",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "卑",
+      "source": "animcjk-zhhant",
+      "source_sha256": "4e1a1c0ae5b9c3931a5b779f433fe11fdd75ee1a9dbd08485af1f1b64d064b0f",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "及",
+      "source": "animcjk-zhhant",
+      "source_sha256": "150420227e0e2a927f07362ed58b4406c7bd31eb581f76d073fe502cd9b94930",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "叫",
+      "source": "animcjk-zhhant",
+      "source_sha256": "ecd95bcb3ac14f81c0f5640a2614af18a5adcccfbe8b52f26e0a94f63fa27bfc",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "吸",
+      "source": "animcjk-zhhant",
+      "source_sha256": "d148ad0c3af2e739167ece0ec9db776e01940026402d8c9592f1b5dc77e5fb2f",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "器",
+      "source": "animcjk-zhhant",
+      "source_sha256": "53afdc975ee41eb0fef0be1ca7528f592c142a83c8ebccf7c61ae70d1e9fdf39",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "堅",
+      "source": "animcjk-zhhant",
+      "source_sha256": "6dae4af741586e87e8ae905645b591aff814fceb997429cc48d4b837f46250c1",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "孤",
+      "source": "animcjk-zhhant",
+      "source_sha256": "20099f44b09f451052efba34fc1bbc0fffc7907bef87786af5b85e7a55873606",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "念",
+      "source": "animcjk-ja-2026-12",
+      "source_sha256": "f4f433b84a1b802ce93dc51d30a549888f399f8c47bbcd2bf18336bdb1e40978",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "房",
+      "source": "animcjk-zhhant",
+      "source_sha256": "b2902926160f6719bd99dc153e78a06c4ceeca06f8ca2b4df9d3d125c615365d",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "抱",
+      "source": "animcjk-zhhant",
+      "source_sha256": "13fa4b2fa37eace1df456d5a650c04db3ac1d8ebd5e3b47e38fbad5a402dc45d",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "捨",
+      "source": "animcjk-zhhant",
+      "source_sha256": "b5810daaa350b7a7ba415aa0e510b2211b80a5b566db8002aabe99fbcdd233ff",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "極",
+      "source": "animcjk-zhhant",
+      "source_sha256": "e7ac9e022ea9d5555886156b5e5e63806cd22ec04971d09cac87fb522dfadfad",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "欄",
+      "source": "animcjk-zhhant",
+      "source_sha256": "e7cc26ff1f1ee49b1191e37b9c690ad1c9a87715feac3ae55ba9d46abf588b69",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "次",
+      "source": "animcjk-zhhant",
+      "source_sha256": "4498bec8eb52312cc5c8bc2e4c2c1dbc2bfb594052a7df54d03fc510fdc309f7",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "砲",
+      "source": "animcjk-zhhant",
+      "source_sha256": "95b53f554eea511865f9f1f1609b1b555a616496c9acf1768c61a108dec9bf92",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "硏",
+      "source": "animcjk-ja-2026-12",
+      "source_sha256": "8b6c5cf5dd6c8b61ade327ee379c8b78fd2e00d0625b2fe06e68b28638c7f427",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "稅",
+      "source": "animcjk-zhhant",
+      "source_sha256": "e089db4fef65d5d740f97d04342d6b6f81827fcebea1b873d0a8a4f489a7672f",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "程",
+      "source": "animcjk-zhhant",
+      "source_sha256": "2f8fdbb938dd0692b7612013359e481b4ded262ffd83082800fff4b16e29a2e5",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "突",
+      "source": "animcjk-zhhant",
+      "source_sha256": "c1fbcf075b47432a2cac6ef4c7d68bd6f4a67760cdbeefa4b1eda24ee2dd9101",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "臥",
+      "source": "animcjk-zhhant",
+      "source_sha256": "64c630b86ab933890eceb48985b1bbc0ee712b1e8787512197147df7e1657854",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "臨",
+      "source": "animcjk-zhhant",
+      "source_sha256": "77ebfa049adb8be6bc7844ebd5d8214c708837e20c08c7b2e0022ce0538d46ff",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "臭",
+      "source": "animcjk-zhhant",
+      "source_sha256": "985630c74626b4f423207de8fc0eb9831b2410291b4dcdf20795053c1292a47e",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "舞",
+      "source": "animcjk-zhhant",
+      "source_sha256": "09d90da9a83a0115cdc9a34ddbcfefdc90bd0775e5744f4da277a3b57e64f49a",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "覽",
+      "source": "animcjk-zhhant",
+      "source_sha256": "e52bae03049b8ec8b61e15d05d4437d485947f9810c0765c13f0d6466df1ceff",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "誤",
+      "source": "animcjk-zhhant",
+      "source_sha256": "36a7ea841d7d310276a3250845b4dcb7aab4eae17ea265fc5a041a9e39e85d2a",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "讀",
+      "source": "animcjk-zhhant",
+      "source_sha256": "0a0c130dfcf9d4dbd0ecec56f1810cab4c738903e933cbf38390b069ddc980f7",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "資",
+      "source": "animcjk-zhhant",
+      "source_sha256": "49e75f0ced3b41576ca50aed098125073ee5ca9e44b7baeefd716664c852f47e",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "賓",
+      "source": "animcjk-zhhant",
+      "source_sha256": "427e25bde81354127f3090d7a3cb387a6a58072ee4e062ad1a0a0e888f5b045a",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "鑑",
+      "source": "animcjk-zhhant",
+      "source_sha256": "1955f4d135f2c97f4715101c18393eb7663e41852b198d3e59b01e2c1f3d3199",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "閱",
+      "source": "animcjk-zhhant",
+      "source_sha256": "f98c3c304f655e05f43882712f972930b807889fc3291e2972375d333e7e65a9",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "降",
+      "source": "animcjk-zhhant",
+      "source_sha256": "576e9b5d4d2bbf5e25a4fa9e350d3e1f869152cdb038030f73e1d9c25f95fb3e",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "麻",
+      "source": "animcjk-zhhant",
+      "source_sha256": "59d32343f38251871750822765ca07cf31ec397d4384dbb8186c39030fa0d91b",
+      "ops": [
+        {
+          "type": "use_source"
+        }
+      ]
+    }
+  ]
+}
