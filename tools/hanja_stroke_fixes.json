@@ -281,6 +281,170 @@
       ]
     },
     {
+      "char": "苟",
+      "source": "animcjk-zhhant",
+      "source_sha256": "a6fc79beeab5df7be80e0b9c07a4c081d0236d1df15a75f1eaf0ccaef359539f",
+      "ops": [
+        {
+          "type": "use_source"
+        },
+        {
+          "type": "reorder",
+          "order": [
+            1,
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "char": "苦",
+      "source": "animcjk-zhhant",
+      "source_sha256": "887e3783a9b4a7832cf7cebc1db078c4d147de096e35b5376a4169b58adc97b5",
+      "ops": [
+        {
+          "type": "use_source"
+        },
+        {
+          "type": "reorder",
+          "order": [
+            1,
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "char": "草",
+      "source": "animcjk-zhhant",
+      "source_sha256": "48a4693abe04ee0f61716b5edb6fbac281f23a12e78fef4650a2432c601df9a0",
+      "ops": [
+        {
+          "type": "use_source"
+        },
+        {
+          "type": "reorder",
+          "order": [
+            1,
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "char": "落",
+      "source": "animcjk-zhhant",
+      "source_sha256": "85c2aecdf5738cde141c20cf7b7f7e5c7413c61047a4ec1a45774293396cc351",
+      "ops": [
+        {
+          "type": "use_source"
+        },
+        {
+          "type": "reorder",
+          "order": [
+            1,
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "char": "蓋",
+      "source": "animcjk-zhhant",
+      "source_sha256": "728be0dbfd7fdfda591dddc9b1c6427cb09452692db44542ad3b384fd30b406b",
+      "ops": [
+        {
+          "type": "use_source"
+        },
+        {
+          "type": "reorder",
+          "order": [
+            1,
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ]
+        }
+      ]
+    },
+    {
+      "char": "藝",
+      "source": "animcjk-zhhant",
+      "source_sha256": "67413bf5a80ed4b42f90cd5c3e86a68e59c245e7e74731d656ae7d5c4ad6d895",
+      "ops": [
+        {
+          "type": "use_source"
+        },
+        {
+          "type": "reorder",
+          "order": [
+            1,
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18
+          ]
+        }
+      ]
+    },
+    {
       "char": "覽",
       "source": "animcjk-zhhant",
       "source_sha256": "e52bae03049b8ec8b61e15d05d4437d485947f9810c0765c13f0d6466df1ceff",

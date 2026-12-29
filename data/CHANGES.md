@@ -54,3 +54,23 @@ form and stroke order. Nothing else in the data changed.
   its own entry.
 
 글자: 之 今 免 勉 包 卑 及 叫 吸 器 堅 孤 念 房 抱 捨 極 欄 次 砲 硏 稅 程 突 臥 臨 臭 舞 覽 誤 讀 資 賓 鑑 閱 降 麻
+
+## 2026-12-28 (艹 stroke order)
+
+Replacement of the stroke data of 6 characters that contain the component 艹,
+so that 艹 is drawn as four strokes in the Korean stroke order. Nothing else
+in the data changed.
+
+- Source. The entry of each character below was replaced as a whole (not
+  mixed with the previous entry) by its entry in `graphicsZhHant.txt` of
+  https://github.com/parsimonhi/animCJK at commit
+  `5bcfadee2ecdea8f87bea22fef6985017b116191`, the same pinned file as in the
+  previous section. The coordinate transform is the one of the first section.
+- Stroke order. In `tools/hanja_stroke_fixes.json`, each character's entry has a
+  `reorder` op after its `use_source` op (new stroke `i` is upstream stroke
+  `order[i]`). It changes only the order of the four 艹 strokes, to left
+  horizontal, left vertical, right horizontal, right vertical; every other
+  stroke keeps its upstream position. Outlines and medians move together and are
+  the upstream ZhHant ones, unchanged.
+
+글자: 草 苦 落 藝 蓋 苟
