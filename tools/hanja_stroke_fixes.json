@@ -41,6 +41,50 @@
       ]
     },
     {
+      "char": "募",
+      "source": "animcjk-ja",
+      "source_sha256": "f0f33137816c2de555c4bf58a94d93ffefe9774e1fb04dcb4b76367ff2c052d9",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "勤",
+      "source": "animcjk-ja",
+      "source_sha256": "c726febb23337695265486ccc2a349a3e19bc8401c9da74b64c77eab6bd57f07",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "勵",
+      "source": "animcjk-ja",
+      "source_sha256": "01219fd14464479459ad32fe344ffdd93cf603ff0c481f0c7a51b14b76b54268",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 2
+        }
+      ]
+    },
+    {
+      "char": "勸",
+      "source": "animcjk-ja",
+      "source_sha256": "8020e8919b75f9aad43e1343ad9703695b7da2237fe7a4ece8505e4a975dcc39",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
       "char": "包",
       "source": "animcjk-zhhant",
       "source_sha256": "3c55927b8242646a11790dcd1b8ef9a75a3464ee079cdfad6b744814f85bb18b",
@@ -111,6 +155,39 @@
       ]
     },
     {
+      "char": "塔",
+      "source": "animcjk-ja",
+      "source_sha256": "cf2d7d1dfc482c65f26b0af9b100b42ed866fa72fb6eb47b4665ac14d0095f1e",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 3
+        }
+      ]
+    },
+    {
+      "char": "墓",
+      "source": "animcjk-ja",
+      "source_sha256": "50b08038e2ea3cc1ea6276c888beaa5aafda8ac05e5bdbf8c32b94404b6d1f61",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "夢",
+      "source": "animcjk-ja",
+      "source_sha256": "1c09f332595b7743b53786fd80edf2258a2856d99fd6ac342aa3dcb0b7c8bae5",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
       "char": "孤",
       "source": "animcjk-zhhant",
       "source_sha256": "20099f44b09f451052efba34fc1bbc0fffc7907bef87786af5b85e7a55873606",
@@ -121,12 +198,45 @@
       ]
     },
     {
+      "char": "寬",
+      "source": "animcjk-ja",
+      "source_sha256": "def01c1e0840f3e3a26530edf2b3f80c349d9668324cdf5cf7871ddeb7271052",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 3
+        }
+      ]
+    },
+    {
+      "char": "幕",
+      "source": "animcjk-ja",
+      "source_sha256": "23c51a46dbe67427a0ee3a044da63ba2f2d965bad601546ccc44cd4f32dd4cfc",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
       "char": "念",
       "source": "animcjk-ja-2026-12",
       "source_sha256": "f4f433b84a1b802ce93dc51d30a549888f399f8c47bbcd2bf18336bdb1e40978",
       "ops": [
         {
           "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "慕",
+      "source": "animcjk-ja",
+      "source_sha256": "7da5f29146270331da231e7a54a9ccb3aa44617b10e65e685342a4ba490379fe",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
         }
       ]
     },
@@ -161,12 +271,45 @@
       ]
     },
     {
+      "char": "敬",
+      "source": "animcjk-ko",
+      "source_sha256": "fc2029293dfd9c3b57d8c3f0aa82aed0566697aba730a88bd5bcb290019a72e8",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "暮",
+      "source": "animcjk-ja",
+      "source_sha256": "414354cc4e9aba060ec56d3826d5a7bf94bbc400a0c09ad2ebbbcf74b49ca65d",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
       "char": "極",
       "source": "animcjk-zhhant",
       "source_sha256": "e7ac9e022ea9d5555886156b5e5e63806cd22ec04971d09cac87fb522dfadfad",
       "ops": [
         {
           "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "模",
+      "source": "animcjk-ja",
+      "source_sha256": "21390bba038c800e15a720b2c14bbf58c195940f05981a17c836058b9746aaa6",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 4
         }
       ]
     },
@@ -181,12 +324,56 @@
       ]
     },
     {
+      "char": "權",
+      "source": "animcjk-ja",
+      "source_sha256": "af8c123318b1d77a0006292042ecd68ed0e521d3576a2216a840a53a3340a183",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 4
+        }
+      ]
+    },
+    {
       "char": "次",
       "source": "animcjk-zhhant",
       "source_sha256": "4498bec8eb52312cc5c8bc2e4c2c1dbc2bfb594052a7df54d03fc510fdc309f7",
       "ops": [
         {
           "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "歡",
+      "source": "animcjk-ja",
+      "source_sha256": "256c4fd8fcf3b570ade3f3f788c05eafb174dae6c9339a247c42d103f2610dad",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "漠",
+      "source": "animcjk-ja",
+      "source_sha256": "d5aea2f9a5e281938a198e93e2141d9cc95d1948552251852bef92a64b2f7a77",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 3
+        }
+      ]
+    },
+    {
+      "char": "獲",
+      "source": "animcjk-ja",
+      "source_sha256": "fb01e1e07d08b43b04ac12631d3c7283ecb52b636405fcff0c8fb0ef36ea966a",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 3
         }
       ]
     },
@@ -231,6 +418,17 @@
       ]
     },
     {
+      "char": "穫",
+      "source": "animcjk-ja",
+      "source_sha256": "b5dbc084cbf4bec5a94a210c7f29fc1c951cd20c4b0e683f4f17c716c60797f3",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 5
+        }
+      ]
+    },
+    {
       "char": "突",
       "source": "animcjk-zhhant",
       "source_sha256": "c1fbcf075b47432a2cac6ef4c7d68bd6f4a67760cdbeefa4b1eda24ee2dd9101",
@@ -271,12 +469,56 @@
       ]
     },
     {
+      "char": "舊",
+      "source": "animcjk-ko",
+      "source_sha256": "9c01e08773077c3fbd2b9ea90050d5ca8344253ec94a28ebe47155208c67dfa4",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
       "char": "舞",
       "source": "animcjk-zhhant",
       "source_sha256": "09d90da9a83a0115cdc9a34ddbcfefdc90bd0775e5744f4da277a3b57e64f49a",
       "ops": [
         {
           "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "花",
+      "source": "animcjk-ko",
+      "source_sha256": "0c14d06795493c1b724456fd8eb210d4b021215165f9b1a3f237a37d9b1cbae1",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "芳",
+      "source": "animcjk-ja",
+      "source_sha256": "2d9e0f9aa299315188f82f8f171bed46b2c9a60e08b169827caff1ac3cfa1489",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "苗",
+      "source": "animcjk-ja",
+      "source_sha256": "af326607324bd24c2907658e86868a036f1674a40f7428f0fd4fca2240030e1c",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
         }
       ]
     },
@@ -305,6 +547,17 @@
       ]
     },
     {
+      "char": "若",
+      "source": "animcjk-ja",
+      "source_sha256": "4393c090dba69817cdfd39934c3292e4d7b0242d33de5732f288c5843d201a0c",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
       "char": "苦",
       "source": "animcjk-zhhant",
       "source_sha256": "887e3783a9b4a7832cf7cebc1db078c4d147de096e35b5376a4169b58adc97b5",
@@ -325,6 +578,50 @@
             7,
             8
           ]
+        }
+      ]
+    },
+    {
+      "char": "英",
+      "source": "animcjk-ko",
+      "source_sha256": "bcb3467f25cc44c030df1e214f189154d8ab222cdc8b8d2fd0ee8d42ff06d0e2",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "茂",
+      "source": "animcjk-ja",
+      "source_sha256": "c5fadfc31974fe89e8cda0ec3ef1f619f7877dcc495c2451071b03e9a3595a30",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "茫",
+      "source": "animcjk-ja",
+      "source_sha256": "5ac1cbf7739d02accd6a2785a39a8ce6159323236936ca47af3a533fa2badff4",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "茶",
+      "source": "animcjk-ja",
+      "source_sha256": "10a7d852a00936e4dfdde0e3ef3c0d82e74af59b703d65b21fcab847503eb955",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
         }
       ]
     },
@@ -350,6 +647,94 @@
             8,
             9
           ]
+        }
+      ]
+    },
+    {
+      "char": "荒",
+      "source": "animcjk-ja",
+      "source_sha256": "974d64c79c69e957b1fbdc41d995fb72d4d5f1fcadece4f4cd657e889b7c3318",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "荷",
+      "source": "animcjk-ja",
+      "source_sha256": "5eacc298ec8e3651581f79a509ac58b5eb3e0a7e3109d864bb2e5a62976f585c",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "莊",
+      "source": "animcjk-ja",
+      "source_sha256": "97e0cb45caa2e8cb56155e19081905485fffe71eb346fd77e2295bda6befbda4",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "莫",
+      "source": "animcjk-ja",
+      "source_sha256": "f3fa5564bd43d533cb70452ae20413633830cce1fbd49df330f4864b8c6d8185",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "菊",
+      "source": "animcjk-ja",
+      "source_sha256": "0672db570ef4b554a4680b1d62ba782d6b3b42b75da7fb5ee333fbfb2896959a",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "菌",
+      "source": "animcjk-ja",
+      "source_sha256": "c5a7a49607a8c453211037bf82bc3f864d7b21ae4997666ded186a9dd29d2d52",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "華",
+      "source": "animcjk-ja",
+      "source_sha256": "ab3af7c42f966cc37d6dbb6d6c2818cb232653ef901f0a7751c8f97898981264",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "萬",
+      "source": "animcjk-ko",
+      "source_sha256": "18d09f885b53d2e681fa929696820cc7c921f14b18b2a1b606a1ada0f97b6438",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
         }
       ]
     },
@@ -382,6 +767,83 @@
       ]
     },
     {
+      "char": "葉",
+      "source": "animcjk-ko",
+      "source_sha256": "7ecd1c3e3390494e61182acc5adcdc2e5dc1780c18f4d56ac4504ac1b6fa34d9",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "著",
+      "source": "animcjk-ja",
+      "source_sha256": "0a696690893605c54418b01e472265105641bbbb42bdfc1e93d7497c6cd37815",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "葬",
+      "source": "animcjk-ja",
+      "source_sha256": "3845909aa425d8fae6c77e86613d8fd2d5dd330a715ba286fe127bf8cd0c89ae",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "蒙",
+      "source": "animcjk-ja",
+      "source_sha256": "440eb4b57ade39d68a43d6f62edaa4531b06a430cba9e31c57cba51cc5f4098f",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "蒸",
+      "source": "animcjk-ja",
+      "source_sha256": "d8fbd8348f4fe8cfad0bee83aa8efdae2355f034c1248b335a9e0e1a5f0e353a",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "蒼",
+      "source": "animcjk-ja",
+      "source_sha256": "d3f58d8fcfe9dd364a3091fbbbf892981cebdcd0a1b74bb70e810a51f7728883",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "蓄",
+      "source": "animcjk-ja",
+      "source_sha256": "12f8d46810153f683b84dd1d5badbc97ddeb7a2c5a4ee64ffe615bf9cb9b0c53",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
       "char": "蓋",
       "source": "animcjk-zhhant",
       "source_sha256": "728be0dbfd7fdfda591dddc9b1c6427cb09452692db44542ad3b384fd30b406b",
@@ -407,6 +869,50 @@
             12,
             13
           ]
+        }
+      ]
+    },
+    {
+      "char": "蔬",
+      "source": "animcjk-ja",
+      "source_sha256": "3c8bf3fa92998fa6aad4af83708d9f61cb1774df74ac3e1ae80844702a38c048",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "蔽",
+      "source": "animcjk-ja",
+      "source_sha256": "2313829e95eaeb8007c4eb7d36462f36919d75b44d4187d3c94393dfe99d80dc",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "薄",
+      "source": "animcjk-ja",
+      "source_sha256": "7891263737f8b79276983cf76c68913af61e3313cf503fa75be17225de461c9c",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "薦",
+      "source": "animcjk-ja",
+      "source_sha256": "6f44de314bcf73735a6f0092671681ffab6d97e3d7a4a2afdb3248b4a52d03a1",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
         }
       ]
     },
@@ -445,6 +951,28 @@
       ]
     },
     {
+      "char": "藥",
+      "source": "animcjk-ko",
+      "source_sha256": "a38e42c0c05f655f1c06d0617edf0fdb317651b6141c6dd5163e8f42b15dc767",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "蘇",
+      "source": "animcjk-ja",
+      "source_sha256": "8a090260f1a04e293d62816ae1aaf05baa15aeb6b4e0ba8f1d43217902617539",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
       "char": "覽",
       "source": "animcjk-zhhant",
       "source_sha256": "e52bae03049b8ec8b61e15d05d4437d485947f9810c0765c13f0d6466df1ceff",
@@ -455,12 +983,56 @@
       ]
     },
     {
+      "char": "觀",
+      "source": "animcjk-ko",
+      "source_sha256": "7ccbf3eeb26ea846d95696f480823ac81f5e1eed433d41a0ae9aa64a423b982e",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
       "char": "誤",
       "source": "animcjk-zhhant",
       "source_sha256": "36a7ea841d7d310276a3250845b4dcb7aab4eae17ea265fc5a041a9e39e85d2a",
       "ops": [
         {
           "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "諾",
+      "source": "animcjk-ja",
+      "source_sha256": "42eeb3de6aa94f6f1292cceb706f065ec8bc85c50c0d76749206e2d1588a8722",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 7
+        }
+      ]
+    },
+    {
+      "char": "警",
+      "source": "animcjk-ko",
+      "source_sha256": "6039440aa3927063d4ee2da68f18841271b24211e1be1a287ff1043f56c9353c",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "護",
+      "source": "animcjk-ja",
+      "source_sha256": "e356c62a64c0fd909883b80913a39689497d0bb00404eba75030b4b125519f0e",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 7
         }
       ]
     },
@@ -521,6 +1093,28 @@
       "ops": [
         {
           "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "難",
+      "source": "animcjk-ja",
+      "source_sha256": "f210e75708ad428c86a8af5bba62f752536de5d0f77649116ffeb50b707f100a",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "驚",
+      "source": "animcjk-ja",
+      "source_sha256": "a793e13e38ebe2f675cbe9a2ac8acaece580bf6fa07a9ba9b19320922a4fc1cb",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
         }
       ]
     },

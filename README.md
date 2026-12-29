@@ -38,7 +38,16 @@ The sha256 of each upstream file is pinned in `tools/generate_hanja_strokes.py`
 - `tools/generate_hanja_strokes.py`: the script that makes the data.
 - `tools/hanja_stroke_fixes.json`: per-character corrections applied after the
   source entry is picked, each guarded by the source name and the sha256 of the
-  upstream entry it was written for.
+  upstream entry it was written for. Each entry is a list of ops, applied in
+  order:
+  - `use_source` (first op only): take the character's whole entry from the
+    named per-character source instead of the default one.
+  - `reorder`: put the strokes in a new order (new stroke `i` is old stroke
+    `order[i]`); outlines and medians move together.
+  - `split_cao`: cut the long horizontal of a three-stroke 艹 starting at
+    stroke `start` in two between its verticals, closing each cut end with a
+    rounded cap, so that 艹 is drawn as four strokes (left horizontal, left
+    vertical, right horizontal, right vertical).
 - `data/CHANGES.md`: how and when the data was changed from its upstream form,
   placed beside the modified files.
 - `ARPHICPL.TXT`: the Arphic Public License text, as shipped with AnimCJK at

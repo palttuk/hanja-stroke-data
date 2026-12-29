@@ -74,3 +74,30 @@ in the data changed.
   the upstream ZhHant ones, unchanged.
 
 글자: 草 苦 落 藝 蓋 苟
+
+## 2026-12-29 (艹 split)
+
+Direct change of the outline and median of the long horizontal stroke of 艹
+in the characters below, so that 艹 is drawn as four strokes in the Korean
+stroke order. This is the first change in this data that edits an outline
+itself instead of taking an upstream entry.
+
+- Source. Each character keeps its default upstream entry from the first
+  section (AnimCJK or makemeahanzi at the pinned commits); no entry was
+  replaced.
+- Cut. In `tools/hanja_stroke_fixes.json`, each character's entry has one
+  `split_cao` op whose `start` is the index of the 艹 long horizontal. The
+  generator cuts that stroke's outline at two vertical lines around the middle
+  of the two 艹 verticals (gap 4.5 in the 0–100 app coordinate box), closes
+  each cut end with a rounded cap that bulges 1.2 past the cut line into the
+  gap, and ends each half of the median 1.2 before its cut line. This change
+  also rewrites the path commands of the cut stroke, which the first section
+  otherwise keeps: the outlines of its two halves are written with cubic
+  curves only (`M C Z`), even where the upstream outline used `Q`. The shape is
+  the same.
+- Stroke order. The three 艹 strokes become four: left horizontal, left
+  vertical, right horizontal, right vertical. Every other stroke keeps its
+  relative order and data.
+- 著 still lacks the dot of 者 (12 strokes; the exam counts 13).
+
+글자: 勵 驚 警 萬 花 藥 英 敬 觀 舊 葉 權 難 蓄 護 勸 勤 模 墓 華 歡 寬 菊 菌 諾 茶 漠 莫 幕 慕 蒙 夢 茂 薄 芳 蘇 若 莊 葬 著 蒸 蒼 塔 荷 荒 獲 茫 暮 募 苗 蔬 薦 蔽 穫
