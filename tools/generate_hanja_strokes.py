@@ -44,6 +44,15 @@ character the default lookup did not find. Ops:
               horizontal, left vertical, right horizontal, right vertical
               (one stroke more). A shape or geometry failure is
               bad_split. May come at any position.
+  si_bottom   {"type": "si_bottom", "start": s}: strokes s..s+5 must be a 糸
+              (upper fold, lower fold, small dot, bottom dots L, M, R; see
+              si_shape_problem). L and M are replaced by a straight centre
+              stem (width SI_STEM_WIDTH, stopped SI_OTHER_CLEAR above another
+              stroke under it) and a left pie from L's box; the strokes
+              become stem, pie, R (same stroke count). The starts of an
+              entry's si_bottom ops must be ints, strictly ascending and at
+              least 6 apart. A shape, geometry or outline-gap failure is
+              bad_si. May come at any position.
 
 Usage:
   python3 tools/scripts/generate_hanja_strokes.py            # write strokes_*.json
@@ -387,7 +396,7 @@ class FixError(Exception):
 
     `reason` is one of: missing_char, unknown_source, use_source_default,
     source_mismatch, override_missing_char, source_hash_mismatch, empty_ops,
-    unsupported_op, bad_reorder, bad_split.
+    unsupported_op, bad_reorder, bad_split, bad_si.
     """
 
     def __init__(self, reason: str, message: str) -> None:
@@ -875,6 +884,506 @@ def split_cao(char: str, entry: dict, op: dict) -> dict:
         ) from e
 
 
+# --- si_bottom: the 糸's three bottom dots become stem, pie and dot ---------
+#
+# Design §4.2 (2-3). App coordinates (y grows downward). Strokes s..s+5 of a
+# 糸 are the upper fold, the lower fold, the small dot and the bottom dots L,
+# M, R; L and M are replaced by a straight centre stem and a left pie (one
+# stroke each, so the stroke count is unchanged) and the order becomes stem,
+# pie, R. Formulas are evaluated exactly as written in the design; numbers are
+# rounded only when written. Standard library only, in this file, for the
+# same reason as split_cao.
+
+# A dot's median box diagonal may not exceed this.
+SI_DOT_MAX: float = 22
+# Width of the centre stem; its lower end is a half circle of radius width/2.
+SI_STEM_WIDTH: float = 4.7
+# The stem reaches this far below the lowest bottom dot median point.
+SI_STEM_EXTRA: float = 2.5
+SI_STEM_MIN_LEN: float = 15
+# The stem stops this far above another stroke under it, and looks for one in
+# a band this much wider than the stem on each side.
+SI_OTHER_CLEAR: float = 1.0
+# Polyline flattening: a cubic piece is flat when both controls are within
+# SI_FLAT_TOL of its chord; pieces are halved at most SI_FLAT_DEPTH times.
+SI_FLAT_TOL: float = 0.02
+SI_FLAT_DEPTH: int = 16
+# The written stem and pie must stay this far from every other outline.
+SI_MIN_GAP: float = 0.05
+# Pie half widths at its start (upper right) and end (lower left).
+SI_PIE_START_HALF: float = 2.4
+SI_PIE_END_HALF: float = 0.6
+SI_PIE_MIN_LEN: float = 6
+# Two 糸 starts closer than this share a stroke (a 糸 is six strokes).
+SI_MIN_START_GAP: int = 6
+# Half the app's pen width (HanjaDimensions.penStrokeWidth 5.0); medians
+# start or stop this far inside the outline.
+SI_PEN_RADIUS: float = 2.5
+# Control point factor of a quarter circle drawn as one cubic.
+SI_ARC_K: float = 0.5523
+
+
+def _si_flat_error(seg: list) -> float:
+    """Largest distance of the two controls of `seg` from its chord line (from
+    the start point when start and end are the same point)."""
+    p0, p3 = seg[0], seg[3]
+    dx = p3[0] - p0[0]
+    dy = p3[1] - p0[1]
+    length = math.sqrt(dx * dx + dy * dy)
+    worst = 0.0
+    for c in (seg[1], seg[2]):
+        if length == 0:
+            ex = c[0] - p0[0]
+            ey = c[1] - p0[1]
+            d = math.sqrt(ex * ex + ey * ey)
+        else:
+            d = abs(dx * (c[1] - p0[1]) - dy * (c[0] - p0[0])) / length
+        worst = max(worst, d)
+    return worst
+
+
+def _si_flatten(seg: list, depth: int, out: list) -> None:
+    if depth >= SI_FLAT_DEPTH or _si_flat_error(seg) <= SI_FLAT_TOL:
+        out.append(seg[3])
+        return
+    front, back = _subdivide(seg, 0.5)
+    _si_flatten(front, depth + 1, out)
+    _si_flatten(back, depth + 1, out)
+
+
+def polyline(path: str) -> list[tuple[float, float]]:
+    """The outline `path` as a polyline (design §4.2-4): the first piece's
+    start, then the end of every flat piece in path order, each cubic piece
+    halved (front half first) until flat or SI_FLAT_DEPTH deep."""
+    segs = _parse_cubics(path)
+    if not segs:
+        raise ValueError("outline has no segments")
+    out: list = [segs[0][0]]
+    for seg in segs:
+        _si_flatten(seg, 0, out)
+    return out
+
+
+def _si_cross(o: tuple, p: tuple, q: tuple) -> float:
+    return (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0])
+
+
+def _si_point_segment(p: tuple, a: tuple, b: tuple) -> float:
+    dx = b[0] - a[0]
+    dy = b[1] - a[1]
+    length2 = dx * dx + dy * dy
+    if length2 == 0:
+        t = 0.0
+    else:
+        t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / length2
+        t = min(1.0, max(0.0, t))
+    ex = p[0] - (a[0] + t * dx)
+    ey = p[1] - (a[1] + t * dy)
+    return math.sqrt(ex * ex + ey * ey)
+
+
+def _si_segment_distance(a: tuple, b: tuple, c: tuple, d: tuple) -> float:
+    d1 = _si_cross(c, d, a)
+    d2 = _si_cross(c, d, b)
+    d3 = _si_cross(a, b, c)
+    d4 = _si_cross(a, b, d)
+    if d1 * d2 < 0 and d3 * d4 < 0:
+        return 0.0
+    return min(
+        _si_point_segment(a, c, d),
+        _si_point_segment(b, c, d),
+        _si_point_segment(c, a, b),
+        _si_point_segment(d, a, b),
+    )
+
+
+def outline_distance(a: list, b: list) -> float:
+    """Distance between two polylines (design §4.2-4): the least distance
+    over every pair of their segments; 0 where two segments cross. Segment
+    pairs whose boxes are farther apart than the best so far are skipped
+    (the result is the same). An outline wholly inside the other is not seen."""
+    best = math.inf
+    for p0, p1 in zip(a, a[1:]):
+        ax0, ax1 = min(p0[0], p1[0]), max(p0[0], p1[0])
+        ay0, ay1 = min(p0[1], p1[1]), max(p0[1], p1[1])
+        for q0, q1 in zip(b, b[1:]):
+            if (
+                ax0 - max(q0[0], q1[0]) > best
+                or min(q0[0], q1[0]) - ax1 > best
+                or ay0 - max(q0[1], q1[1]) > best
+                or min(q0[1], q1[1]) - ay1 > best
+            ):
+                continue
+            best = min(best, _si_segment_distance(p0, p1, q0, q1))
+    return best
+
+
+def _si_band_ys(a: tuple, b: tuple, lo: float, hi: float) -> list[float]:
+    """y of segment `ab` at both ends of its part inside lo <= x <= hi."""
+    if a[0] == b[0]:
+        return [a[1], b[1]] if lo <= a[0] <= hi else []
+    if a[0] > b[0]:
+        a, b = b, a
+    if b[0] < lo or a[0] > hi:
+        return []
+    return [
+        a[1] + (x - a[0]) / (b[0] - a[0]) * (b[1] - a[1])
+        for x in (max(a[0], lo), min(b[0], hi))
+    ]
+
+
+def _si_box(median: list) -> tuple[float, float, float, float]:
+    """(min x, max x, min y, max y) of a median."""
+    box = MedianBox(median)
+    return box.min_x, box.max_x, box.min_y, box.max_y
+
+
+def _si_frame(medians: list, s: int) -> dict:
+    """xm, h, m, top and the lower fold's last segment p, q (design §4.2-4)."""
+    p, q = medians[s + 1][-2], medians[s + 1][-1]
+    px, py, qx, qy = float(p[0]), float(p[1]), float(q[0]), float(q[1])
+    total = 0.0
+    for point in medians[s + 4]:
+        total += float(point[0])
+    xm = total / len(medians[s + 4])
+    h = SI_STEM_WIDTH / 2
+    m = (qy - py) / (qx - px)
+    top = py + (xm - px) / (qx - px) * (qy - py)
+    return {"p": (px, py), "q": (qx, qy), "xm": xm, "h": h, "m": m, "top": top}
+
+
+def _si_stem_bottom(entry: dict, s: int, xm: float, h: float, top: float) -> float:
+    """The stem's lower end: below the bottom dots, stopped SI_OTHER_CLEAR
+    above the first other stroke under `top` in the band around the stem."""
+    medians = entry["medians"]
+    bottom = (
+        max(float(point[1]) for k in (3, 4, 5) for point in medians[s + k])
+        + SI_STEM_EXTRA
+    )
+    lo = xm - h - SI_OTHER_CLEAR
+    hi = xm + h + SI_OTHER_CLEAR
+    y_other = None
+    for i, path in enumerate(entry["strokes"]):
+        if s <= i <= s + 5:
+            continue
+        line = polyline(path)
+        for a, b in zip(line, line[1:]):
+            for y in _si_band_ys(a, b, lo, hi):
+                if y > top and (y_other is None or y < y_other):
+                    y_other = y
+    if y_other is not None:
+        bottom = min(bottom, y_other - SI_OTHER_CLEAR)
+    return bottom
+
+
+def si_geometry(entry: dict, s: int) -> dict:
+    """{"xm", "top", "bottom", "h", "m"} of the 糸 starting at stroke `s`,
+    unrounded; `bottom` is after the other-stroke clamp. Does not check the
+    shape rule."""
+    frame = _si_frame(entry["medians"], s)
+    xm, h, top = frame["xm"], frame["h"], frame["top"]
+    return {
+        "xm": xm,
+        "top": top,
+        "bottom": _si_stem_bottom(entry, s, xm, h, top),
+        "h": h,
+        "m": frame["m"],
+    }
+
+
+def _si_line(a: tuple, b: tuple) -> list:
+    return [a, a, b, b]
+
+
+def _si_stem(xm: float, h: float, m: float, top: float, bottom: float) -> tuple:
+    """(cubic segments, median) of the centre stem, unrounded."""
+    k = SI_ARC_K
+    start = (xm - h, top - h * m)
+    left = (xm - h, bottom - h)
+    low = (xm, bottom)
+    right = (xm + h, bottom - h)
+    right_top = (xm + h, top + h * m)
+    segs = [
+        _si_line(start, left),
+        [left, (xm - h, bottom - h + k * h), (xm - k * h, bottom), low],
+        [low, (xm + k * h, bottom), (xm + h, bottom - h + k * h), right],
+        _si_line(right, right_top),
+        _si_line(right_top, start),
+    ]
+    median = [(xm, top + SI_PEN_RADIUS), (xm, bottom - h)]
+    return segs, median
+
+
+def _si_pie_ends(median: list) -> tuple:
+    """(p0, p1, d): the pie's start (upper right of L's median box), end
+    (lower left) and length."""
+    x0, x1, y0, y1 = _si_box(median)
+    p0 = (x1, y0)
+    p1 = (x0, y1)
+    dx = p1[0] - p0[0]
+    dy = p1[1] - p0[1]
+    return p0, p1, math.sqrt(dx * dx + dy * dy)
+
+
+def _si_pie(p0: tuple, p1: tuple, d: float) -> tuple:
+    """(cubic segments, median) of the left pie, unrounded."""
+    u = ((p1[0] - p0[0]) / d, (p1[1] - p0[1]) / d)
+    n = (-u[1], u[0])
+    a = SI_PIE_START_HALF
+    b = SI_PIE_END_HALF
+    pa = (p0[0] + n[0] * a, p0[1] + n[1] * a)
+    pb = (p1[0] + n[0] * b, p1[1] + n[1] * b)
+    pc = (p1[0] - n[0] * b, p1[1] - n[1] * b)
+    pd = (p0[0] - n[0] * a, p0[1] - n[1] * a)
+    end_cap = b * 4 / 3
+    start_cap = a * 4 / 3
+    segs = [
+        _si_line(pa, pb),
+        [
+            pb,
+            (pb[0] + u[0] * end_cap, pb[1] + u[1] * end_cap),
+            (pc[0] + u[0] * end_cap, pc[1] + u[1] * end_cap),
+            pc,
+        ],
+        _si_line(pc, pd),
+        [
+            pd,
+            (pd[0] - u[0] * start_cap, pd[1] - u[1] * start_cap),
+            (pa[0] - u[0] * start_cap, pa[1] - u[1] * start_cap),
+            pa,
+        ],
+    ]
+    median = [p0, (p1[0] - u[0] * SI_PEN_RADIUS, p1[1] - u[1] * SI_PEN_RADIUS)]
+    return segs, median
+
+
+def _si_round(v: object) -> float:
+    """round(float(v), 2), never -0.0: how median numbers are written."""
+    v = round(float(v), 2)
+    return 0.0 if v == 0 else v
+
+
+def _si_path(segs: list) -> str:
+    """M x y, C and six numbers per segment, Z; numbers via _split_number."""
+    out = ["M", _split_number(float(segs[0][0][0])), _split_number(float(segs[0][0][1]))]
+    for seg in segs:
+        out.append("C")
+        for point in seg[1:]:
+            out.append(_split_number(float(point[0])))
+            out.append(_split_number(float(point[1])))
+    out.append("Z")
+    return " ".join(out)
+
+
+def _si_build(entry: dict, s: int) -> dict:
+    """The new entry for the 糸 at `s`, without checking the shape rule:
+    strokes s+3..s+5 become [stem, pie, R]; every other stroke is kept as is
+    and `entry` is not changed."""
+    g = si_geometry(entry, s)
+    stem, stem_median = _si_stem(g["xm"], g["h"], g["m"], g["top"], g["bottom"])
+    pie, pie_median = _si_pie(*_si_pie_ends(entry["medians"][s + 3]))
+    strokes = list(entry["strokes"])
+    medians = copy.deepcopy(entry["medians"])
+    strokes[s + 3:s + 6] = [_si_path(stem), _si_path(pie), entry["strokes"][s + 5]]
+    medians[s + 3:s + 6] = [
+        [[_si_round(x), _si_round(y)] for x, y in stem_median],
+        [[_si_round(x), _si_round(y)] for x, y in pie_median],
+        medians[s + 5],
+    ]
+    return {"strokes": strokes, "medians": medians}
+
+
+def _si_repr(value: object) -> str:
+    """repr(value) for a message; never raises (a huge int's repr can hit
+    the int string limit, and a reason must still be written)."""
+    try:
+        return repr(value)
+    except Exception:  # the message must not replace the real failure
+        return f"<{type(value).__name__} that cannot be written>"
+
+
+def _si_median_problem(entry: object, s: object) -> str | None:
+    """The checks of design §4.2-3 that need only the start and the medians
+    (start, medians, finite, points, dot size, dot order, last segment)."""
+    strokes = entry["strokes"]
+    medians = entry["medians"]
+    if type(s) is not int:
+        return f"start {_si_repr(s)} is not an int"
+    # Not a list means no stroke or median count: the count rule (medians).
+    if not isinstance(strokes, list):
+        return "medians: strokes is not a list"
+    if not isinstance(medians, list):
+        return "medians: medians is not a list"
+    if s < 0 or s + 6 > len(strokes):
+        return f"start {_si_repr(s)} does not leave six of {len(strokes)} strokes"
+    if len(strokes) != len(medians):
+        return f"medians: {len(strokes)} strokes but {len(medians)} medians"
+    for k, median in enumerate(medians):
+        if not isinstance(median, list) or not median:
+            return f"medians: stroke {k} has an empty median"
+        for point in median:
+            if not (
+                isinstance(point, (list, tuple))
+                and len(point) == 2
+                and all(type(v) in (int, float) for v in point)
+            ):
+                return f"medians: stroke {k} has a point that is not two numbers"
+    for k, median in enumerate(medians):
+        if not all(math.isfinite(v) for point in median for v in point):
+            return f"finite: stroke {k} has a value that is not finite"
+    for k in (0, 1):
+        if len(medians[s + k]) < 4:
+            return f"points: stroke {s + k} median has fewer than 4 points"
+    boxes = {}
+    for k in (2, 3, 4, 5):
+        x0, x1, y0, y1 = boxes[k] = _si_box(medians[s + k])
+        w = x1 - x0
+        h = y1 - y0
+        diagonal = math.sqrt(w * w + h * h)
+        if diagonal > SI_DOT_MAX:
+            return f"dot size: stroke {s + k} box diagonal {diagonal:g} > SI_DOT_MAX"
+    cx = [(boxes[k][0] + boxes[k][1]) / 2 for k in (3, 4, 5)]
+    if not cx[0] < cx[1] < cx[2]:
+        return "dot order: L, M, R box centres are not left to right"
+    p, q = medians[s + 1][-2], medians[s + 1][-1]
+    if not (q[0] > p[0] and q[1] < p[1]):
+        return "last segment: the lower fold does not end rising to the right"
+    return None
+
+
+def _si_guard_problem(new: dict, s: int) -> str | None:
+    """Outline guard of design §4.2-3 on the built entry `new`: the written
+    stem (s+3) and pie (s+4) are at least SI_MIN_GAP from other outlines."""
+    lines = [polyline(path) for path in new["strokes"]]
+    stem, pie = lines[s + 3], lines[s + 4]
+    gap = outline_distance(pie, stem)
+    if gap < SI_MIN_GAP:
+        return f"gap pie-stem {gap:.4g} < SI_MIN_GAP"
+    gap = outline_distance(lines[s + 5], stem)
+    if gap < SI_MIN_GAP:
+        return f"gap R-stem {gap:.4g} < SI_MIN_GAP"
+    for i, line in enumerate(lines):
+        if i in (s + 1, s + 3, s + 4, s + 5):
+            continue
+        gap = outline_distance(stem, line)
+        if gap < SI_MIN_GAP:
+            return f"gap stem-other: stroke {i} {gap:.4g} < SI_MIN_GAP"
+    for i, line in enumerate(lines):
+        if i in (s + 3, s + 4):
+            continue
+        gap = outline_distance(pie, line)
+        if gap < SI_MIN_GAP:
+            return f"gap pie-other: stroke {i} {gap:.4g} < SI_MIN_GAP"
+    return None
+
+
+def _si_problem(entry: dict, s: object) -> str | None:
+    """si_shape_problem without the exception net: every rule of design
+    §4.2-3 in its order, then the outline guard on the built entry."""
+    problem = _si_median_problem(entry, s)
+    if problem is not None:
+        return problem
+    medians = entry["medians"]
+    frame = _si_frame(medians, s)
+    xm, h, top = frame["xm"], frame["h"], frame["top"]
+    (px, _), (qx, _) = frame["p"], frame["q"]
+    if not px <= xm <= qx:
+        return f"xm {xm:g} is outside the lower fold's last segment"
+    if qx - xm < SI_STEM_WIDTH / 2:
+        return f"stem room: q.x - xm = {qx - xm:g} < SI_STEM_WIDTH / 2"
+    if any(_si_box(medians[s + k])[2] <= top for k in (3, 4, 5)):
+        return "dot above top: a bottom dot reaches the stem top"
+    m = frame["m"]
+    bottom = _si_stem_bottom(entry, s, xm, h, top)
+    if bottom - top < SI_STEM_MIN_LEN:
+        return f"stem length {bottom - top:g} < SI_STEM_MIN_LEN"
+    if top - h * m >= bottom - h:
+        return "corner: the stem's top left corner is below its lower arc"
+    p0, p1, d = _si_pie_ends(medians[s + 3])
+    if d < SI_PIE_MIN_LEN:
+        return f"pie length {d:g} < SI_PIE_MIN_LEN"
+    stem, stem_median = _si_stem(xm, h, m, top, bottom)
+    pie, pie_median = _si_pie(p0, p1, d)
+    (sx, sy), (ex, ey) = ([_si_round(x), _si_round(y)] for x, y in pie_median)
+    if not (ex < sx and ey > sy):
+        return "pie direction: the rounded pie median does not go down left"
+    points = [pt for seg in stem + pie for pt in seg] + stem_median + pie_median
+    if any(not 0 <= v <= 100 for pt in points for v in pt):
+        return "range: a stem or pie point is outside [0, 100]"
+    return _si_guard_problem(_si_build(entry, s), s)
+
+
+def si_shape_problem(entry: dict, s: object) -> str | None:
+    """Why the 糸 starting at stroke `s` of `entry` cannot be changed by
+    si_bottom (design §4.2-3, building it and the outline guard included),
+    or None when it can. The reason starts with the rule's word. Never
+    raises: malformed input gives a reason too."""
+    try:
+        return _si_problem(entry, s)
+    except Exception as e:  # malformed input must give a reason, not raise
+        return f"malformed entry: {type(e).__name__}: {e}"
+
+
+def find_si_starts(entry: dict) -> list[int]:
+    """Every stroke number `s` that passes si_shape_problem, ascending.
+    Overlapping starts are not filtered out."""
+    if not isinstance(entry, dict) or not isinstance(entry.get("strokes"), list):
+        return []
+    return [
+        s
+        for s in range(len(entry["strokes"]))
+        if si_shape_problem(entry, s) is None
+    ]
+
+
+def si_bottom(char: str, entry: dict, op: dict) -> dict:
+    """Return a new entry whose 糸 at op["start"] has its bottom dots L, M
+    replaced by a centre stem and a left pie, ordered stem, pie, R (design
+    §4.2). `entry` is not changed. A shape-rule failure and every
+    ValueError, IndexError, KeyError, TypeError or ZeroDivisionError raised
+    on the way become FixError("bad_si"); any other exception is an internal
+    bug and propagates."""
+    start = op.get("start") if isinstance(op, dict) else None
+    try:
+        problem = si_shape_problem(entry, start)
+        if problem is not None:
+            raise FixError("bad_si", f"{char} start {_si_repr(start)}: {problem}")
+        return _si_build(entry, start)
+    except (ValueError, IndexError, KeyError, TypeError, ZeroDivisionError) as e:
+        raise FixError(
+            "bad_si", f"{char} start {_si_repr(start)}: {type(e).__name__}: {e}"
+        ) from e
+
+
+def si_close_starts(starts: list) -> tuple[int, int] | None:
+    """The first neighbouring pair (a, b) of the ascending 糸 `starts` that
+    is less than SI_MIN_START_GAP apart (two 糸 that share a stroke), or
+    None. The one start-gap rule: the fix builder and the board and approval
+    tool (hanja_stroke_source_compare.py) call it too."""
+    for a, b in zip(starts, starts[1:]):
+        if b - a < SI_MIN_START_GAP:
+            return a, b
+    return None
+
+
+def _si_starts_problem(ops: list) -> str | None:
+    """Why the starts of the si_bottom ops in `ops` are not ints, strictly
+    ascending and at least SI_MIN_START_GAP apart, or None."""
+    starts = [
+        op.get("start") if isinstance(op, dict) else None
+        for op in ops
+        if _op_type(op) == "si_bottom"
+    ]
+    if any(type(v) is not int for v in starts):
+        return f"{_si_repr(starts)} are not all ints"
+    for a, b in zip(starts, starts[1:]):
+        if b <= a:
+            return f"{_si_repr(starts)} are not strictly ascending"
+        if si_close_starts([a, b]) is not None:
+            return f"{_si_repr(starts)} are closer than {SI_MIN_START_GAP} strokes"
+    return None
+
+
 def apply_fixes(
     output: dict[str, dict],
     chosen: dict[str, tuple[str, dict]],
@@ -895,10 +1404,12 @@ def apply_fixes(
     (source_mismatch), the override source has the character
     (override_missing_char), the default lookup found the character
     (missing_char), the default source is the one picked (source_mismatch),
-    source entry hash (source_hash_mismatch), non-empty ops (empty_ops), then
-    the ops in order (unsupported_op, bad_reorder, bad_split). `reorder` and
-    `split_cao` may come at any position; each applies to the entry as left
-    by the ops before it (the default lookup entry, or use_source's).
+    source entry hash (source_hash_mismatch), non-empty ops (empty_ops), the
+    starts of the entry's si_bottom ops (ints, strictly ascending, at least 6
+    apart; bad_si), then the ops in order (unsupported_op, bad_reorder,
+    bad_split, bad_si). `reorder`, `split_cao` and `si_bottom` may come at
+    any position; each applies to the entry as left by the ops before it (the
+    default lookup entry, or use_source's).
     """
     if override_indexes is None:
         override_indexes = {}
@@ -951,6 +1462,9 @@ def apply_fixes(
             )
         if not ops:
             raise FixError("empty_ops", f"fix for {char!r} has no ops")
+        si_problem = _si_starts_problem(ops)
+        if si_problem is not None:
+            raise FixError("bad_si", f"{char} starts: {si_problem}")
         entry = output.get(char)
         for position, op in enumerate(ops):
             op_type = _op_type(op)
@@ -960,6 +1474,8 @@ def apply_fixes(
                 entry = _reorder(char, entry, op)
             elif op_type == "split_cao":
                 entry = split_cao(char, entry, op)
+            elif op_type == "si_bottom":
+                entry = si_bottom(char, entry, op)
             else:
                 raise FixError(
                     "unsupported_op",

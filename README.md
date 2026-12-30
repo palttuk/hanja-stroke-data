@@ -48,6 +48,12 @@ The sha256 of each upstream file is pinned in `tools/generate_hanja_strokes.py`
     stroke `start` in two between its verticals, closing each cut end with a
     rounded cap, so that 艹 is drawn as four strokes (left horizontal, left
     vertical, right horizontal, right vertical).
+  - `si_bottom`: replace the left and middle of the three bottom dots of the
+    糸 starting at stroke `start` with a straight centre vertical and a left
+    falling stroke, built new, and keep the right dot, so that the bottom of
+    糸 is drawn vertical, left falling stroke, right dot. The number of
+    strokes does not change. An entry has one such op per changed 糸, in
+    ascending `start` order.
 - `data/CHANGES.md`: how and when the data was changed from its upstream form,
   placed beside the modified files.
 - `ARPHICPL.TXT`: the Arphic Public License text, as shipped with AnimCJK at

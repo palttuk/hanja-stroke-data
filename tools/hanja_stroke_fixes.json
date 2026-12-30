@@ -241,6 +241,21 @@
       ]
     },
     {
+      "char": "戀",
+      "source": "animcjk-ja",
+      "source_sha256": "8c3427fe180764e3358e4a71391ac35b1242a5cd9c7862ae864c8c88663691a8",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 7
+        },
+        {
+          "type": "si_bottom",
+          "start": 13
+        }
+      ]
+    },
+    {
       "char": "房",
       "source": "animcjk-zhhant",
       "source_sha256": "b2902926160f6719bd99dc153e78a06c4ceeca06f8ca2b4df9d3d125c615365d",
@@ -435,6 +450,457 @@
       "ops": [
         {
           "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "糾",
+      "source": "animcjk-ja",
+      "source_sha256": "d95877513afd2544d3cacf497d2bbfd52e46c6578d5bec40eed90c3c642077ba",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "紀",
+      "source": "animcjk-ja",
+      "source_sha256": "10c4dd10c4eac6059720f59a3f98d7d980d00eb8f97a24263ebdb0d052d5de02",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "約",
+      "source": "animcjk-ko",
+      "source_sha256": "42d7b28c397b636b39f22bb9fe06cafa9d8b0ea65c634ffbdb1cf4e66c34f1c5",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "紅",
+      "source": "animcjk-ja",
+      "source_sha256": "e1a5b7ccaeb5d1dbd18bc86dd0af2de0b3d80f79356e2fbbeba7b1cf9ccbe3af",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "紋",
+      "source": "animcjk-ja",
+      "source_sha256": "df6449ad1c6c981acc29b59bbeb8aa68a623c168710a8c49afff11a665c40278",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "納",
+      "source": "animcjk-ja",
+      "source_sha256": "84900da17d0ee65176ab949bf6e79af3ff6dbecd661b1e3bd2891721d170d2a6",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "純",
+      "source": "animcjk-ja",
+      "source_sha256": "82f86e2782741910e96ac3c1533dc020b6cf273da26578d325eaa90aba8a44cd",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "紙",
+      "source": "animcjk-ko",
+      "source_sha256": "14bce9b3e99aa5859da1b87b6c7e0133e339fb2e8335e56a1b10646bd1c6a90d",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "級",
+      "source": "animcjk-ko",
+      "source_sha256": "42680fd1a7bdf7d180c902f63bd82b78b6dace8745114cd2230badd7cef0452c",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "紛",
+      "source": "animcjk-ja",
+      "source_sha256": "490e97ce883c3b9305efd51ca58701f95eb4cf8a50515a15a16febbe2b8f2950",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "細",
+      "source": "animcjk-ja",
+      "source_sha256": "f6d108599bdc332535c024f2361562fa7c21dc82ae137fe3b58c7f824727c0af",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "終",
+      "source": "animcjk-ko",
+      "source_sha256": "335e87e47d7e6a9e3e15dcf7af0e86d988464a1fb95b4460510111e86ef97d91",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "絃",
+      "source": "animcjk-ja",
+      "source_sha256": "712719fece173064e860ea3a9cf8794d3f4fd380349837920e6433fd02306396",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "組",
+      "source": "animcjk-ja",
+      "source_sha256": "569e79d343b84b2f42a88c1625a8de3fba24da17c4ba96baf8ae0abe74e2cb2b",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "結",
+      "source": "animcjk-ko",
+      "source_sha256": "715b7ee523fbfd3502a5a79ca5ea1b02aaf79bbca1959450411cba6a81ff32d0",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "絡",
+      "source": "animcjk-ja",
+      "source_sha256": "08adef227d33497e32032d92067c2c26085b40fbfca6fb5bc3d74d399464431f",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "給",
+      "source": "animcjk-ko",
+      "source_sha256": "f06999857a0158e4eba5b1382441ff3db6f11d00604757e4ac55bb2401548288",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "統",
+      "source": "animcjk-ja",
+      "source_sha256": "66d494e35ff1b25ddf9dccc853b7ff485ec9b888e1846488421a6231fd4c4368",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "絲",
+      "source": "animcjk-ja",
+      "source_sha256": "9763db399cc9220b52471d0438ba1387d020d97955921e9b3dd1b706976eb4d4",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "絶",
+      "source": "animcjk-ja",
+      "source_sha256": "99cb7b96bd7c10b5fd9e980709f5dfcda0778ec6d3511ff727b303221f346e1b",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "絹",
+      "source": "animcjk-ja",
+      "source_sha256": "575f4fa611d2d9e81066fb0a19bf9dd8d6bfcf01b992fac88932f6b7b5cde744",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "經",
+      "source": "animcjk-ko",
+      "source_sha256": "cf7597959102b4149619071475bfd901d1989b830516b2502bb5f343967b6a06",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "綠",
+      "source": "animcjk-ko",
+      "source_sha256": "4efa74d3567ed5dd2ad3d0c62ff9d5d168f06c07622a82ab8c696643a7a1f27f",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "維",
+      "source": "animcjk-ja",
+      "source_sha256": "0c5eac825486e9f25a91cb91c28c2bbefdaef39955a602a60818871116de1cec",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "綱",
+      "source": "animcjk-ja",
+      "source_sha256": "a43e51bf28b01fab4879e6e4bbdd7f6bb5eb68ce9341f17bd8cbdb3cf65f467d",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "綿",
+      "source": "animcjk-ja",
+      "source_sha256": "35b4d133d7c6e8ec9548592e1329a156f30005b8a9b7927fd2ee0c304ce640aa",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "緖",
+      "source": "animcjk-ja",
+      "source_sha256": "0b120743bc8af4bd9d84e19c40a574ad716e4a482fda4023515b2b0cc285b1bb",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "線",
+      "source": "animcjk-ko",
+      "source_sha256": "62fb9b5ed7a522fb9764cc377ce76deb3bd451da0a7afbb9e68cd001edad78d6",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "緣",
+      "source": "animcjk-ja",
+      "source_sha256": "a54530d665562b284a64512317afccc0f5bf878181faf4d2397d80502ee5ab8e",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "編",
+      "source": "animcjk-ja",
+      "source_sha256": "7674956b24b66f86203ff7ce850f53be85c5dbe0de3947b3251882d2d1d86c33",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "緩",
+      "source": "animcjk-ja",
+      "source_sha256": "3d86d0e419d96765f150fca03227bb6c386ca49ee8515fc5202c22fc2761461d",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "緯",
+      "source": "animcjk-ja",
+      "source_sha256": "f68ef6f63b4315a1b4384831ff4f98ca8ee55d2c7ac917507638089c6c89c889",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "練",
+      "source": "animcjk-ko",
+      "source_sha256": "2b18e29bde5725aa4c0b2596e79437c8fe8b3318aac613d26457c748f67445a6",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "縮",
+      "source": "animcjk-ja",
+      "source_sha256": "c0b18c843b7bf81adac0f656643f37ee7e5bdfd8b516a29cc7873fb1d9814293",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "縱",
+      "source": "animcjk-ja",
+      "source_sha256": "7dc7f710cc934d646dca886adb3c869286115cacab6a91d9e3f324b3f439b60d",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "總",
+      "source": "animcjk-ja",
+      "source_sha256": "2c97f85e0dd2993c5b9fe49542d51e7fd5c3c0a401366f4c13af91b78a527c56",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "績",
+      "source": "animcjk-ja",
+      "source_sha256": "3bb7e96d4a32bf1ba0891a2871667549ca2a5c0ddde91213f8562638c110b494",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "織",
+      "source": "animcjk-ja",
+      "source_sha256": "370779a65e8913cc16e10c8a40c21851f45e4fe3c24a4fc123e64851f37dc06d",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "繼",
+      "source": "animcjk-ja",
+      "source_sha256": "9a1272ff2c83825c5f356a50d7b7535717f83248c2ac8740dc92e737173de4d5",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "續",
+      "source": "animcjk-ja",
+      "source_sha256": "8b2187bd4a3d91f505a1c46335a77126e3dc017948f6d8613a74da6422ee5395",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "char": "羅",
+      "source": "animcjk-ja",
+      "source_sha256": "96be26f473f25222acaa186aa6a3f8bb729f10180dbb9f0d7951de7269dc2fc3",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 5
         }
       ]
     },
@@ -1043,6 +1509,21 @@
       "ops": [
         {
           "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "變",
+      "source": "animcjk-ko",
+      "source_sha256": "0074a1120035dc199fc34698acb81a34f5961b9ad7117a865c6ff7ac610dde3d",
+      "ops": [
+        {
+          "type": "si_bottom",
+          "start": 7
+        },
+        {
+          "type": "si_bottom",
+          "start": 13
         }
       ]
     },

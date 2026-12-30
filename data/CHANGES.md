@@ -101,3 +101,21 @@ itself instead of taking an upstream entry.
 - 著 still lacks the dot of 者 (12 strokes; the exam counts 13).
 
 글자: 勵 驚 警 萬 花 藥 英 敬 觀 舊 葉 權 難 蓄 護 勸 勤 模 墓 華 歡 寬 菊 菌 諾 茶 漠 莫 幕 慕 蒙 夢 茂 薄 芳 蘇 若 莊 葬 著 蒸 蒼 塔 荷 荒 獲 茫 暮 募 苗 蔬 薦 蔽 穫
+
+## 2026-12-30 (糸 si_bottom)
+
+Direct change of the three dots under 糸 in the characters below, so that the
+bottom of 糸 is drawn as in the Korean exam form: a middle vertical, a left
+falling stroke and the right dot.
+
+- Shape. The left and middle dots become a straight vertical in the middle and
+  a left falling stroke; their outlines and medians are built new and the two
+  original dots are dropped. The right dot keeps its data.
+- The vertical stops before any other stroke that lies below it.
+- Stroke order. The bottom of 糸 is now drawn vertical, left falling stroke,
+  right dot. The number of strokes does not change.
+- Op. In `tools/hanja_stroke_fixes.json`, each character's entry has one
+  `si_bottom` op per changed 糸 whose `start` is the index of the first stroke
+  of 糸.
+
+글자: 變 戀 緣 緩 編 緖 綿 紙 線 級 綠 結 練 約 給 終 經 羅 細 續 純 絶 總 統 繼 紀 納 絲 績 組 織 縮 紅 綱 絡 紋 紛 維 縱 絹 糾 緯 絃
