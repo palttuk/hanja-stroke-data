@@ -60,7 +60,17 @@ character the default lookup did not find. Ops:
               corner (scaled down to fit the gap under the long horizontal,
               never below DOT_MIN_SCALE) and becomes stroke s+4 (one stroke
               more). A shape, template, geometry, range or outline-gap
-              (DOT_MIN_GAP) failure is bad_dot. May come at any position.
+              (DOT_MIN_GAP, or one outline inside another) failure is
+              bad_dot. May come at any position.
+  two_dots    {"type": "two_dots", "start": k, "scale": S}: strokes k, k+1,
+              k+2 must be a 辶 with one dot (dot, bend, long tail; stroke
+              k-1 is not a second dot; see one_dot_problem). The dot is
+              replaced by the upper and lower dot of 過 (CHAK_DOTS), moved
+              so that CHAK_ANCHOR lands on the bend's first median point and
+              scaled by S (CHAK_MIN_SCALE <= S <= 1, int or float); they
+              become strokes k and k+1 (one stroke more). A start, scale,
+              shape, range or outline-gap (CHAK_MIN_GAP, or one outline
+              inside another) failure is bad_two_dots. May come at any position.
 
 Usage:
   python3 tools/scripts/generate_hanja_strokes.py            # write strokes_*.json
@@ -404,7 +414,7 @@ class FixError(Exception):
 
     `reason` is one of: missing_char, unknown_source, use_source_default,
     source_mismatch, override_missing_char, source_hash_mismatch, empty_ops,
-    unsupported_op, bad_reorder, bad_split, bad_si, bad_dot.
+    unsupported_op, bad_reorder, bad_split, bad_si, bad_dot, bad_two_dots.
     """
 
     def __init__(self, reason: str, message: str) -> None:
@@ -1466,7 +1476,8 @@ ZHE_DOTS: dict[str, ZheDot] = {
 
 
 class _DotRule(Exception):
-    """A rule of design §4.3 that the dot cannot meet; the text is the reason."""
+    """A rule that a dot op (add_dot, two_dots) cannot meet; the text is the
+    reason."""
 
 
 def _dot_delta(median: list) -> tuple:
@@ -1598,9 +1609,16 @@ def _dot_build(entry: dict, s: int, dot: ZheDot) -> tuple[str, list]:
     def move(x: float, y: float) -> tuple:
         return cx + (x - ax) * scale, cy_corner + shift + (y - ay) * scale
 
+    return _move_template(dot.path, m, move)
+
+
+def _move_template(path: str, median: object, move: Callable) -> tuple[str, list]:
+    """The template outline `path` and `median` with every point (x, y)
+    replaced by move(x, y), as written: path commands kept, path numbers
+    via _split_number, median numbers via _si_round."""
     tokens: list = []
     pending: list = []
-    for tok in _SPLIT_TOKEN.findall(dot.path):
+    for tok in _SPLIT_TOKEN.findall(path):
         if tok.isalpha():
             tokens.append(tok)
             continue
@@ -1609,24 +1627,111 @@ def _dot_build(entry: dict, s: int, dot: ZheDot) -> tuple[str, list]:
             x, y = move(*pending)
             tokens += [_split_number(float(x)), _split_number(float(y))]
             pending = []
-    median = [[_si_round(x), _si_round(y)] for x, y in (move(*p) for p in m)]
-    return " ".join(tokens), median
+    moved = [[_si_round(x), _si_round(y)] for x, y in (move(*p) for p in median)]
+    return " ".join(tokens), moved
+
+
+def _written_in_range(path: str, median: list) -> bool:
+    """Whether every number of the written `path` and `median` is in [0, 100]."""
+    numbers = [float(tok) for tok in _SPLIT_TOKEN.findall(path) if not tok.isalpha()]
+    numbers += [v for point in median for v in point]
+    return all(0 <= v <= 100 for v in numbers)
+
+
+def _dot_flat_error(seg: list) -> float:
+    """Largest distance of the two controls of `seg` from its chord segment
+    (not the chord's line, so a control beyond either end counts)."""
+    return max(_si_point_segment(c, seg[0], seg[3]) for c in (seg[1], seg[2]))
+
+
+def _dot_flatten(seg: list, depth: int, out: list) -> None:
+    if depth >= SI_FLAT_DEPTH or _dot_flat_error(seg) <= SI_FLAT_TOL:
+        out.append(seg[3])
+        return
+    front, back = _subdivide(seg, 0.5)
+    _dot_flatten(front, depth + 1, out)
+    _dot_flatten(back, depth + 1, out)
+
+
+def _dot_polyline(path: str) -> list[tuple[float, float]]:
+    """The outline `path` as a polyline for the dot guard: as polyline, but a
+    piece is flat only when its controls are within SI_FLAT_TOL of the chord
+    segment, so a curve that doubles back beyond its ends is followed."""
+    segs = _parse_cubics(path)
+    if not segs:
+        raise ValueError("outline has no segments")
+    out: list = [segs[0][0]]
+    for seg in segs:
+        _dot_flatten(seg, 0, out)
+    return out
+
+
+def _inside_outline(point: tuple, line: list) -> bool:
+    """Whether `point` is inside the closed polyline `line` (even-odd rule,
+    the last point joined to the first)."""
+    x, y = point
+    inside = False
+    for a, b in zip(line, line[1:] + line[:1]):
+        if (a[1] > y) != (b[1] > y):
+            cross_x = a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1])
+            if x < cross_x:
+                inside = not inside
+    return inside
+
+
+def _dot_clearance(
+    path: str, strokes: list, min_gap: float, skip: int | None = None
+) -> tuple[int, float | None] | None:
+    """The first stroke i of `strokes` (but number `skip`) that the dot
+    outline `path` is not clear of, read with _dot_polyline: (i, distance)
+    when the outlines are closer than `min_gap`; (i, None) when they are
+    apart but one lies inside the other (the dot's first vertex inside the
+    stroke's outline or the stroke's first vertex inside the dot's). None
+    when the dot is clear of every stroke."""
+    line = _dot_polyline(path)
+    for i, other in enumerate(strokes):
+        if i == skip:
+            continue
+        other_line = _dot_polyline(other)
+        gap = outline_distance(line, other_line)
+        if gap < min_gap:
+            return i, gap
+        if _inside_outline(line[0], other_line) or _inside_outline(other_line[0], line):
+            return i, None
+    return None
 
 
 def _dot_guard_problem(entry: dict, path: str, median: list) -> str | None:
     """Outline guard of design §4.3-4 on the written dot: every number of
     its path and median is in [0, 100], and its outline is at least
-    DOT_MIN_GAP from every stroke of `entry`."""
-    numbers = [float(tok) for tok in _SPLIT_TOKEN.findall(path) if not tok.isalpha()]
-    numbers += [v for point in median for v in point]
-    if any(not 0 <= v <= 100 for v in numbers):
+    DOT_MIN_GAP from every stroke of `entry` and neither inside the other
+    (stage 2-5 design section 4, read with _dot_polyline)."""
+    if not _written_in_range(path, median):
         return "range: a dot number is outside [0, 100]"
-    line = polyline(path)
-    for i, other in enumerate(entry["strokes"]):
-        gap = outline_distance(line, polyline(other))
-        if gap < DOT_MIN_GAP:
-            return f"clearance: stroke {i} is {gap:.4g} from the dot (< DOT_MIN_GAP)"
+    close = _dot_clearance(path, entry["strokes"], DOT_MIN_GAP)
+    if close is not None:
+        i, gap = close
+        if gap is None:
+            return f"clearance: stroke {i} and the dot: one is inside the other"
+        return f"clearance: stroke {i} is {gap!r} from the dot (< DOT_MIN_GAP)"
     return None
+
+
+def _dot_op_result(
+    reason: str, char: str, start: object, build: Callable[[], dict]
+) -> dict:
+    """build(), with a _DotRule and every ValueError, IndexError, KeyError,
+    TypeError or ZeroDivisionError raised in it turned into
+    FixError(reason, "<char> start <start>: ..."); any other exception is an
+    internal bug and propagates."""
+    try:
+        return build()
+    except _DotRule as e:
+        raise FixError(reason, f"{char} start {_si_repr(start)}: {e}") from None
+    except (ValueError, IndexError, KeyError, TypeError, ZeroDivisionError) as e:
+        raise FixError(
+            reason, f"{char} start {_si_repr(start)}: {type(e).__name__}: {e}"
+        ) from e
 
 
 def _add_dot(entry: dict, s: object, name: object) -> dict:
@@ -1657,20 +1762,266 @@ def add_dot(char: str, entry: dict, op: dict) -> dict:
     propagates."""
     start = op.get("start") if isinstance(op, dict) else None
     name = op.get("dot") if isinstance(op, dict) else None
+    return _dot_op_result("bad_dot", char, start, lambda: _add_dot(entry, start, name))
+
+
+# --- two_dots (stage 2-5) -----------------------------------------------------
+#
+# 辶 written with one dot: strokes k, k+1, k+2 are the dot d, the bend z and
+# the long tail t (their medians; dx, dy are last point minus first). The
+# dot is replaced by the upper and lower dot of 過, moved so that CHAK_ANCHOR
+# (過's bend start) lands on z's first median point and scaled by the op's
+# scale about it; they become strokes k and k+1 (one stroke more). Formulas
+# are evaluated exactly as written in the stage 2-5 design (part 1 of its
+# plan document, sections 3 to 5); numbers are rounded only when written.
+# Standard library only, in this file, for the same reason as split_cao.
+
+# Shape rule: d is a small dot (0 < dx < CHAK_DOT_MAX, 0 < dy < CHAK_DOT_MAX);
+# z has CHAK_BEND_MIN_POINTS points or more and 0 < dx < dy; t has
+# CHAK_TAIL_MIN_POINTS points or more, dx >= CHAK_TAIL_MIN_DX and
+# |dy| < CHAK_TAIL_SLOPE * dx; z ends less than CHAK_TAIL_DROP below t's
+# start; d starts less than CHAK_DOT_REACH right of z's start. Stroke k-1
+# is a second dot when it is small and its start is
+# 0 < x - d.x < CHAK_PAIR_DX right of d's start and
+# CHAK_PAIR_DY[0] < d.y - y < CHAK_PAIR_DY[1] above it.
+CHAK_DOT_MAX: float = 20
+CHAK_DOT_REACH: float = 20
+CHAK_BEND_MIN_POINTS: int = 5
+CHAK_TAIL_MIN_POINTS: int = 4
+CHAK_TAIL_MIN_DX: float = 50
+CHAK_TAIL_SLOPE: float = 0.25
+CHAK_TAIL_DROP: float = 8
+CHAK_PAIR_DX: float = 10
+CHAK_PAIR_DY: tuple[float, float] = (5, 20)
+# 過's bend start: the template point put on z's first median point.
+CHAK_ANCHOR: tuple[float, float] = (9.67, 44.73)
+# Each written dot must stay this far from every other outline (and neither
+# may lie inside the other; see _dot_clearance).
+CHAK_MIN_GAP: float = 1.0
+# The op's scale is from this to 1.
+CHAK_MIN_SCALE: float = 0.5
+
+
+class ChakDot(NamedTuple):
+    """A dot of the 辶 template: its outline and median."""
+
+    path: str
+    median: tuple[tuple[float, float], ...]
+
+
+# Upper and lower dot: strokes 9 and 10 (from 0) of 過 in the pinned AnimCJK
+# Ko (graphicsKo.txt, sha256 7e703f34df54...) after _convert_entry, the same
+# as shipped.
+CHAK_DOTS: tuple[ChakDot, ChakDot] = (
+    ChakDot(
+        path=(
+            "M 31.74 16.89 C 32.62 17.58 33.5 17.87 34.67 17.77 C 35.35 17.58 "
+            "35.84 17.19 36.13 16.31 C 36.23 15.33 35.94 13.96 35.16 12.11 C "
+            "34.38 10.45 31.05 9.08 25.49 8.5 C 24.41 8.3 23.63 8.4 23.34 8.69 "
+            "C 22.95 8.79 22.85 9.38 23.14 10.25 C 23.44 10.94 24.71 11.62 "
+            "26.46 12.99 C 29.98 15.62 29.98 15.62 31.74 16.89 Z"
+        ),
+        median=((23.44, 9.38), (31.93, 13.09), (35.25, 17.19)),
+    ),
+    ChakDot(
+        path=(
+            "M 25.59 30.57 C 26.46 31.25 27.34 31.54 28.52 31.45 C 29.2 31.25 "
+            "29.69 30.86 29.98 29.98 C 30.08 29.0 29.79 27.64 29.0 25.78 C "
+            "28.22 24.12 24.9 22.75 19.34 22.17 C 18.26 21.97 17.48 22.07 "
+            "17.19 22.36 C 16.8 22.46 16.7 23.05 16.99 23.93 C 17.29 24.61 "
+            "18.55 25.29 20.31 26.66 C 23.83 29.3 23.83 29.3 25.59 30.57 Z"
+        ),
+        median=((17.29, 23.05), (25.78, 26.76), (29.1, 30.86)),
+    ),
+)
+_CHAK_DOT_NAMES = ("upper", "lower")
+_CHAK_MEDIAN_RULE = "median to be 2 or more points of two finite numbers"
+
+
+def _chak_median_ok(median: object) -> bool:
+    """A median of 2 points or more, each two finite numbers (not bool)."""
+    return (
+        isinstance(median, (list, tuple))
+        and len(median) >= 2
+        and all(_is_point(p) for p in median)
+    )
+
+
+def _chak_small(median: list) -> bool:
+    dx, dy = _dot_delta(median)
+    return 0 < dx < CHAK_DOT_MAX and 0 < dy < CHAK_DOT_MAX
+
+
+def _chak_start_problem(entry: object, k: object) -> str | None:
+    """The start rules: k is an int, not negative, and leaves three
+    strokes (when the strokes are a list; otherwise the shape rule fails)."""
+    if type(k) is not int:
+        return f"start {_si_repr(k)} is not an int"
+    if k < 0:
+        return f"start {_si_repr(k)} is negative"
+    strokes = entry.get("strokes") if isinstance(entry, dict) else None
+    if isinstance(strokes, list) and k + 3 > len(strokes):
+        return f"start {_si_repr(k)} does not leave three of {len(strokes)} strokes"
+    return None
+
+
+def _chak_shape_problem(entry: dict, k: int) -> str | None:
+    """The shape rules after the start rules, in the design's order."""
+    strokes = entry["strokes"]
+    medians = entry["medians"]
+    if not isinstance(strokes, list) or not isinstance(medians, list):
+        return "shape needs strokes and medians that are lists"
+    if len(strokes) != len(medians):
+        return (
+            f"shape needs a median per stroke ({len(strokes)} strokes, "
+            f"{len(medians)} medians)"
+        )
+    for i in (k, k + 1, k + 2):
+        if not _chak_median_ok(medians[i]):
+            return f"shape needs stroke {i}'s {_CHAK_MEDIAN_RULE}"
+    d, z, t = medians[k], medians[k + 1], medians[k + 2]
+    if not _chak_small(d):
+        return f"shape needs a small dot at stroke {k}"
+    if len(z) < CHAK_BEND_MIN_POINTS:
+        return (
+            "shape needs a bend of CHAK_BEND_MIN_POINTS points or more at stroke "
+            f"{k + 1}"
+        )
+    z_dx, z_dy = _dot_delta(z)
+    if not 0 < z_dx < z_dy:
+        return "shape needs the bend to go right less than down"
+    if len(t) < CHAK_TAIL_MIN_POINTS:
+        return (
+            "shape needs a tail of CHAK_TAIL_MIN_POINTS points or more at stroke "
+            f"{k + 2}"
+        )
+    t_dx, t_dy = _dot_delta(t)
+    if not t_dx >= CHAK_TAIL_MIN_DX:
+        return "shape needs the tail to run CHAK_TAIL_MIN_DX or more to the right"
+    if not abs(t_dy) < CHAK_TAIL_SLOPE * t_dx:
+        return "shape needs the tail flatter than CHAK_TAIL_SLOPE"
+    if not d[-1][1] < z[0][1]:
+        return "shape needs the dot to end above the bend start"
+    if not z[0][0] < d[-1][0]:
+        return "shape needs the dot to end right of the bend start"
+    if not d[0][0] < z[0][0] + CHAK_DOT_REACH:
+        return (
+            "shape needs the dot to start less than CHAK_DOT_REACH right of the "
+            "bend start"
+        )
+    if not t[0][0] < z[-1][0]:
+        return "shape needs the tail to start left of the bend end"
+    if not z[-1][1] < t[0][1] + CHAK_TAIL_DROP:
+        return (
+            "shape needs the bend to end less than CHAK_TAIL_DROP below the tail start"
+        )
+    if k > 0:
+        a = medians[k - 1]
+        if not _chak_median_ok(a):
+            return f"shape needs stroke {k - 1}'s {_CHAK_MEDIAN_RULE}"
+        if (
+            _chak_small(a)
+            and 0 < a[0][0] - d[0][0] < CHAK_PAIR_DX
+            and CHAK_PAIR_DY[0] < d[0][1] - a[0][1] < CHAK_PAIR_DY[1]
+        ):
+            return f"shape needs one dot, but strokes {k - 1} and {k} are two dots"
+    return None
+
+
+def one_dot_problem(entry: dict, k: object) -> str | None:
+    """Why strokes k, k+1, k+2 of `entry` are not a 辶 with one dot (stage
+    2-5 design section 3), or None when they are. The reason's first word
+    is "start" or "shape". Never raises: malformed input gives a shape
+    reason."""
     try:
-        return _add_dot(entry, start, name)
-    except _DotRule as e:
-        raise FixError("bad_dot", f"{char} start {_si_repr(start)}: {e}") from None
-    except (ValueError, IndexError, KeyError, TypeError, ZeroDivisionError) as e:
-        raise FixError(
-            "bad_dot", f"{char} start {_si_repr(start)}: {type(e).__name__}: {e}"
-        ) from e
+        return _chak_start_problem(entry, k) or _chak_shape_problem(entry, k)
+    except Exception as e:  # malformed input must give a reason, not raise
+        return f"shape cannot read the entry: {type(e).__name__}: {e}"
+
+
+def find_one_dot_starts(entry: dict) -> list[int]:
+    """Every stroke number `k` that passes one_dot_problem, ascending."""
+    if not isinstance(entry, dict) or not isinstance(entry.get("medians"), list):
+        return []
+    return [
+        k
+        for k in range(len(entry["medians"]))
+        if one_dot_problem(entry, k) is None
+    ]
+
+
+def _chak_build(entry: dict, k: int, scale: float) -> list[tuple[str, list]]:
+    """The written path and median of the upper and lower dot for the 辶 at
+    `k` (stage 2-5 design section 4), without the guard."""
+    zx, zy = entry["medians"][k + 1][0]
+    ax, ay = CHAK_ANCHOR
+
+    def move(x: float, y: float) -> tuple:
+        return zx + (x - ax) * scale, zy + (y - ay) * scale
+
+    return [_move_template(dot.path, dot.median, move) for dot in CHAK_DOTS]
+
+
+def _two_dots(entry: dict, k: object, scale: object) -> dict:
+    problem = _chak_start_problem(entry, k)
+    if problem is not None:
+        raise _DotRule(problem)
+    if type(scale) not in (int, float):
+        raise _DotRule(f"scale {_si_repr(scale)} is not a number")
+    if not CHAK_MIN_SCALE <= scale <= 1:
+        raise _DotRule(f"scale {_si_repr(scale)} is not from CHAK_MIN_SCALE to 1")
+    problem = one_dot_problem(entry, k)
+    if problem is not None:
+        raise _DotRule(problem)
+    dots = _chak_build(entry, k, scale)
+    strokes = list(entry["strokes"])
+    medians = copy.deepcopy(entry["medians"])
+    strokes[k:k + 1] = [path for path, _ in dots]
+    medians[k:k + 1] = [median for _, median in dots]
+    for name, (path, median) in zip(_CHAK_DOT_NAMES, dots):
+        if not _written_in_range(path, median):
+            raise _DotRule(f"range of the {name} dot leaves [0, 100]")
+    for i, name in enumerate(_CHAK_DOT_NAMES):
+        close = _dot_clearance(strokes[k + i], strokes, CHAK_MIN_GAP, k + i)
+        if close is not None:
+            j, gap = close
+            if j in (k, k + 1):
+                other = f"the {_CHAK_DOT_NAMES[j - k]} dot"
+            else:
+                other = f"stroke {j if j < k else j - 1}"
+            if gap is None:
+                raise _DotRule(
+                    f"gap from the {name} dot to {other} is none: one is inside "
+                    "the other"
+                )
+            raise _DotRule(
+                f"gap from the {name} dot to {other} is {gap!r} (< CHAK_MIN_GAP)"
+            )
+    return {"strokes": strokes, "medians": medians}
+
+
+def two_dots(char: str, entry: dict, op: dict) -> dict:
+    """Return a new entry with the one dot of the 辶 at op["start"] replaced
+    by the two dots of 過 (CHAK_DOTS) scaled by op["scale"] (stage 2-5
+    design sections 3 to 5); the strokes after it shift back by one, every
+    other stroke is kept as is and `entry` is not changed. Checks, in order:
+    start, scale, shape (one_dot_problem), range, gap; the reason's first
+    word names the check, and a stroke in a gap reason is numbered as in
+    `entry`. A rule failure and every ValueError, IndexError, KeyError,
+    TypeError or ZeroDivisionError raised on the way become
+    FixError("bad_two_dots"); any other exception is an internal bug and
+    propagates."""
+    start = op.get("start") if isinstance(op, dict) else None
+    scale = op.get("scale") if isinstance(op, dict) else None
+    return _dot_op_result(
+        "bad_two_dots", char, start, lambda: _two_dots(entry, start, scale)
+    )
 
 
 def apply_op(char: str, entry: dict, op: dict, position: int) -> dict:
     """Apply one op other than a leading use_source to `entry` (`position`
     is its index in the fix's ops, for the message). reorder, split_cao,
-    si_bottom and add_dot; anything else is unsupported_op."""
+    si_bottom, add_dot and two_dots; anything else is unsupported_op."""
     op_type = _op_type(op)
     if op_type == "reorder":
         return _reorder(char, entry, op)
@@ -1680,6 +2031,8 @@ def apply_op(char: str, entry: dict, op: dict, position: int) -> dict:
         return si_bottom(char, entry, op)
     if op_type == "add_dot":
         return add_dot(char, entry, op)
+    if op_type == "two_dots":
+        return two_dots(char, entry, op)
     raise FixError(
         "unsupported_op", f"op {op_type!r} at position {position} is not supported"
     )
@@ -1724,11 +2077,11 @@ def apply_fixes(
     source entry hash (source_hash_mismatch), non-empty ops (empty_ops), the
     starts of the entry's si_bottom ops (ints, strictly ascending, at least 6
     apart; bad_si), then the ops in order (unsupported_op, bad_reorder,
-    bad_split, bad_si, bad_dot). `reorder`, `split_cao`, `si_bottom` and
-    `add_dot` may come at any position; each applies to the entry as left by
-    the ops before it (the default lookup entry, or use_source's). Every op
-    but a leading use_source goes through apply_op, and the start check is
-    the one apply_ops makes.
+    bad_split, bad_si, bad_dot, bad_two_dots). `reorder`, `split_cao`,
+    `si_bottom`, `add_dot` and `two_dots` may come at any position; each
+    applies to the entry as left by the ops before it (the default lookup
+    entry, or use_source's). Every op but a leading use_source goes through
+    apply_op, and the start check is the one apply_ops makes.
     """
     if override_indexes is None:
         override_indexes = {}

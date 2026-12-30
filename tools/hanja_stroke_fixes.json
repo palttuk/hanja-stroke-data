@@ -209,6 +209,30 @@
       ]
     },
     {
+      "char": "導",
+      "source": "animcjk-ja",
+      "source_sha256": "a2082a2391680724f6eb09ac83d51598e85932537c7c4743b2338794a04c2fe2",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 9,
+          "scale": 0.73
+        }
+      ]
+    },
+    {
+      "char": "巡",
+      "source": "animcjk-ja",
+      "source_sha256": "4258ba213a5a5de70b8a089dc3266a50f9f5e7af955ffd2fd6bcd9f1a1686904",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 3,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
       "char": "幕",
       "source": "animcjk-ja",
       "source_sha256": "23c51a46dbe67427a0ee3a044da63ba2f2d965bad601546ccc44cd4f32dd4cfc",
@@ -1380,6 +1404,22 @@
       ]
     },
     {
+      "char": "蓮",
+      "source": "animcjk-ja",
+      "source_sha256": "6bd9f1edf2c6139c1e2551b1ddcff682909f1adefa4b4e9dd4686e91738be156",
+      "ops": [
+        {
+          "type": "split_cao",
+          "start": 0
+        },
+        {
+          "type": "two_dots",
+          "start": 11,
+          "scale": 0.7
+        }
+      ]
+    },
+    {
       "char": "蔬",
       "source": "animcjk-ja",
       "source_sha256": "3c8bf3fa92998fa6aad4af83708d9f61cb1774df74ac3e1ae80844702a38c048",
@@ -1597,6 +1637,366 @@
       "ops": [
         {
           "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "迎",
+      "source": "animcjk-ja",
+      "source_sha256": "bee6480412efb354f5cf9c1a51aa55751bcb49dc431bcce97f84c177f882b124",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 4,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "返",
+      "source": "animcjk-ja",
+      "source_sha256": "1d4b9e9e4a44f7330c87ccbf89884a2ee023276ca0223eb2b9053f9348042a1e",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 4,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "迫",
+      "source": "animcjk-ja",
+      "source_sha256": "8ca98b98e9c5b98dde7a0ba0ca8b844b01c2d6564c084ce6354423a95d8d305b",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 5,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "述",
+      "source": "animcjk-ja",
+      "source_sha256": "66652bfb68d87342eb3309d5131236cc50e99a8bbd35fb70daf809d139395c3f",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 5,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "迷",
+      "source": "animcjk-ja",
+      "source_sha256": "3df8d9a14cf8561013d9f73b39f5a716603db06b4f31b1154fe60b6e82251b6c",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 6,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "追",
+      "source": "animcjk-ja",
+      "source_sha256": "754389e36206c4340641211e2397ba64df6f1b1a40631681ae1e2cabf929ec6a",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 6,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "退",
+      "source": "animcjk-ja",
+      "source_sha256": "c0abef3efc6a1230ae6e719200633f063ead4b3ad7b234e33b848d61887b5735",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 6,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "送",
+      "source": "animcjk-ja",
+      "source_sha256": "0c804df5520af954b65987ae073fa6bc13f65db16055dcd7ef021a3de9c440a5",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 6,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "逃",
+      "source": "animcjk-ja",
+      "source_sha256": "69ff44adfd792846e457f571deea6301904500ba97aac392d130737107006268",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 6,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "逆",
+      "source": "animcjk-ja",
+      "source_sha256": "d00b78a51b55f0f71bfea7a2dc06a44cc49abe29b7205dc7f79133aa77bad7a4",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 6,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "透",
+      "source": "animcjk-ja",
+      "source_sha256": "0906497ad615e1f999ecb12f733adce8788bb71c93c9f64f8bf39bd1a372c232",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 7,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "逐",
+      "source": "animcjk-ja",
+      "source_sha256": "ebef6a54f13d72efe699b774c4048fbcd134fb9dfb09293825468d382da6717c",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 7,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "途",
+      "source": "animcjk-ja",
+      "source_sha256": "2e5c4de5daa4eb98893a6a5ede209e52bcbbf2b14d659fbd1282dfd393b496a8",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 7,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "逝",
+      "source": "animcjk-ja",
+      "source_sha256": "946535f26d3495c0b7284086eae99b34e312b38125439ecf2ba9595c8667c921",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 7,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "造",
+      "source": "animcjk-ja",
+      "source_sha256": "d3e76fb482ee7e8fb8554d32f065fd29c3d9e07bab7629415f25b0a8a5672eab",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 7,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "連",
+      "source": "animcjk-ja",
+      "source_sha256": "97d9f364fd84928984ed5bac51ac87a51ba5b42baed9c0c8001bbfa3e2ecf17e",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 7,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "逮",
+      "source": "animcjk-ja",
+      "source_sha256": "54cb0d3bec6d222a552a67d7323160eb430ea6d9f927d647cee44e53855fc8e3",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 8,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "進",
+      "source": "animcjk-ja",
+      "source_sha256": "9bb8b5a539380dd6a480e74552f2684f3cc8e26dac9681d51d1164b18fb540fa",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 8,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "逸",
+      "source": "animcjk-ja",
+      "source_sha256": "108e3637deb634d5f8407d5c6745b4edd602d868501511b31024b0acdbfb01ac",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 8,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "遂",
+      "source": "animcjk-ja",
+      "source_sha256": "94743f9c7be82a40adfb8a25e168a648811f3b43935c6c78fa40d2585aea4d19",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 9,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "遇",
+      "source": "animcjk-ja",
+      "source_sha256": "72390c744f76c959c1ff3a55b5f08026e39fa9b875f1614623016f6df08cade9",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 9,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "遊",
+      "source": "animcjk-ja",
+      "source_sha256": "d850485373daee18f23841d23290013ce7c02426d743370e45aca66fdcfe24e9",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 9,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "遍",
+      "source": "animcjk-ja",
+      "source_sha256": "b9e8710e231ab220f2e95489d981eb4873700dbf0d6dbd50dc6f111d304026f3",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 9,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "達",
+      "source": "animcjk-ja",
+      "source_sha256": "8d770009e72f5a325cca06bc68f3cac0070cc7e473cbfb0eb8e97679f011108c",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 9,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "遣",
+      "source": "animcjk-ja",
+      "source_sha256": "7767baffcf5b449ffb9ca706b7708b9f43178b703bb7d2289d6bfde4936b3661",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 10,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "適",
+      "source": "animcjk-ja",
+      "source_sha256": "136c81bb34d6e236e74ba34b028d6271d6bd2550448e13da58b57c1f5f139213",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 11,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "遵",
+      "source": "animcjk-ja",
+      "source_sha256": "d33769d458d18a098d43a2e9add5b482a7483173aeba8022bb7531656fca2e49",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 12,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "遺",
+      "source": "animcjk-ja",
+      "source_sha256": "8050c68ae75554d387904d431f168413ddeb19dbd069b908108cbd58c305625e",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 12,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "避",
+      "source": "animcjk-ja",
+      "source_sha256": "57145cafce4826d5a5cf37a54573ebcc4ac4bfc6c8884fde54120544abd70e14",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 13,
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "char": "還",
+      "source": "animcjk-ja",
+      "source_sha256": "7f295867aeb24eea4f7c165293ddf3a2fb45c000760fc1c20bdd03a6b3b7bbae",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 13,
+          "scale": 1.0
         }
       ]
     },

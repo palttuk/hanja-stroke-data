@@ -62,6 +62,13 @@ The sha256 of each upstream file is pinned in `tools/generate_hanja_strokes.py`
     horizontal. Every other stroke is kept as it is; each stroke that came
     after the left falling stroke (the 日 and anything after it) moves one
     place later, so the entry has one stroke more.
+  - `two_dots`: replace the single dot of the 辶 whose dot is stroke `start`
+    with two dots, so that 辶 is drawn with four strokes (upper dot, lower
+    dot, bent stroke, long final stroke). The outlines and medians of the two
+    dots are those of 過 in the pinned AnimCJK Korean file, placed by the
+    start of the bent stroke under them and scaled by `scale` (from 0.5 to 1).
+    Every other stroke is kept as it is; each stroke after the old dot moves
+    one place later, so the entry has one stroke more.
 - `data/CHANGES.md`: how and when the data was changed from its upstream form,
   placed beside the modified files.
 - `ARPHICPL.TXT`: the Arphic Public License text, as shipped with AnimCJK at

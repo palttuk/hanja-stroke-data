@@ -139,3 +139,24 @@ strokes as in the Korean exam form.
   `dot` names the character the dot is taken from.
 
 글자: 者 都 署 著 諸 暑
+
+## 2026-12-30 (辶 two_dots)
+
+The single dot of 辶 in the characters below becomes two dots, so that 辶 is
+drawn with four strokes as in the Korean exam form.
+
+- Shape. The outlines and medians of the two dots are those of 過 in the pinned
+  AnimCJK Korean file, placed by the start of the bent stroke under them. In 導
+  they are scaled by 0.73 and in 蓮 by 0.7. The old dot is dropped. No other
+  stroke of 辶 changes.
+- Stroke order. 辶 is drawn upper dot, lower dot, bent stroke, long final
+  stroke. The part inside 辶 keeps its place in the order.
+- Each character has the Korean exam stroke count now.
+- 蓮 also gets the four-stroke 艹 of the 2026-12-29 (艹 split) section, with one
+  `split_cao` op before its `two_dots` op.
+- 送 遂 遵 遍 still have another part that differs from the exam form (八, 戶).
+- Op. In `tools/hanja_stroke_fixes.json`, each character's entry ends with one
+  `two_dots` op whose `start` is the index of the old dot and whose `scale` is
+  the size of the new dots.
+
+글자: 達 導 連 送 逆 造 進 退 逃 迎 遇 遊 遺 適 避 途 蓮 迫 巡 述 逸 追 透 還 遣 迷 返 逝 遂 遵 逮 逐 遍
