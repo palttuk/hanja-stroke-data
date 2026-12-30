@@ -53,6 +53,14 @@ character the default lookup did not find. Ops:
               entry's si_bottom ops must be ints, strictly ascending and at
               least 6 apart. A shape, geometry or outline-gap failure is
               bad_si. May come at any position.
+  add_dot     {"type": "add_dot", "start": s, "dot": name}: strokes s..s+7
+              must be a 者 without its dot (short horizontal, vertical, long
+              horizontal, pie, then the 日; see zhe_shape_problem). The dot
+              of template ZHE_DOTS[name] is moved to the 日's top right
+              corner (scaled down to fit the gap under the long horizontal,
+              never below DOT_MIN_SCALE) and becomes stroke s+4 (one stroke
+              more). A shape, template, geometry, range or outline-gap
+              (DOT_MIN_GAP) failure is bad_dot. May come at any position.
 
 Usage:
   python3 tools/scripts/generate_hanja_strokes.py            # write strokes_*.json
@@ -396,7 +404,7 @@ class FixError(Exception):
 
     `reason` is one of: missing_char, unknown_source, use_source_default,
     source_mismatch, override_missing_char, source_hash_mismatch, empty_ops,
-    unsupported_op, bad_reorder, bad_split, bad_si.
+    unsupported_op, bad_reorder, bad_split, bad_si, bad_dot.
     """
 
     def __init__(self, reason: str, message: str) -> None:
@@ -1384,6 +1392,315 @@ def _si_starts_problem(ops: list) -> str | None:
     return None
 
 
+# --- add_dot: put the missing dot into a 者 ---------------------------------
+#
+# Design §4.3 (2-4). App coordinates (y grows downward). Strokes s..s+7 of a
+# 者 without its dot are the short horizontal a, the vertical b, the long
+# horizontal c, the pie d, the 日's left vertical e, its fold f and its
+# horizontals g and h. The dot of a similar character that has one is moved to
+# the 日's top right corner, scaled down when the gap above the 日 is smaller,
+# and becomes stroke s+4 (after the pie, before the 日). Formulas are
+# evaluated exactly as written in the design; numbers are rounded only when
+# written. Standard library only, in this file, for the same reason as
+# split_cao.
+
+# Shape rule slopes: a horizontal has |dy| < ZHE_H_SLOPE * dx, a vertical
+# |dx| < ZHE_V_SLOPE * dy; the pie spans at least ZHE_PIE_RATIO of c in x.
+ZHE_H_SLOPE: float = 0.5
+ZHE_V_SLOPE: float = 0.6
+ZHE_PIE_RATIO: float = 0.5
+# The dot is never scaled below this.
+DOT_MIN_SCALE: float = 0.7
+# The written dot must stay this far from every other outline.
+DOT_MIN_GAP: float = 0.25
+
+
+class ZheDot(NamedTuple):
+    """A dot template: the outline and median of the dot stroke of a
+    character that has the dot, its anchor (that character's 日 fold corner)
+    and gap G (from its long horizontal down to the corner)."""
+
+    path: str
+    median: tuple[tuple[float, float], ...]
+    anchor: tuple[float, float]
+    gap: float
+
+
+# Path and median: stroke 7 of 堵, 10 of 箸 and 10 of 緖 (from 0) of the pinned
+# AnimCJK Ja (graphicsJa.txt, sha256 2bcd1c6d186e...) after _convert_entry.
+# Anchor and G: the table of design §4.3-3.
+ZHE_DOTS: dict[str, ZheDot] = {
+    "堵": ZheDot(
+        path=(
+            "M 77.64 54.1 C 78.61 54.88 79.88 54.2 80.18 52.54 C 80.66 48.44 "
+            "77.93 47.75 72.85 46.0 C 70.12 45.02 70.12 46.39 70.8 47.46 C "
+            "71.88 49.02 75.29 52.34 77.64 54.1 Z"
+        ),
+        median=((71.19, 46.48), (79.0, 53.91)),
+        anchor=(73.14, 58.3),
+        gap=16.525189,
+    ),
+    "箸": ZheDot(
+        path=(
+            "M 65.33 57.62 C 68.95 60.94 69.53 58.3 69.53 57.23 C 69.43 54.0 "
+            "68.26 53.32 63.38 51.86 C 58.69 50.49 58.98 52.25 59.57 52.83 C "
+            "60.94 54.2 63.96 56.25 65.33 57.62 Z"
+        ),
+        median=((59.96, 52.15), (68.65, 58.69)),
+        anchor=(62.21, 62.6),
+        gap=14.243607,
+    ),
+    "緖": ZheDot(
+        path=(
+            "M 74.22 47.75 C 75.2 48.73 76.07 49.9 77.15 51.27 C 77.73 51.95 "
+            "78.42 52.25 79.3 52.25 C 79.69 52.25 80.27 51.95 80.57 51.37 C "
+            "80.96 50.68 80.96 49.41 80.57 47.95 C 80.18 46.39 77.83 45.21 "
+            "74.02 44.14 C 73.24 43.95 72.75 43.85 72.46 43.95 C 72.17 44.04 "
+            "71.97 44.43 72.07 45.21 C 72.07 45.8 72.95 46.48 74.22 47.75 Z"
+        ),
+        median=((72.75, 44.82), (78.32, 48.73), (79.3, 51.76)),
+        anchor=(76.07, 56.64),
+        gap=16.570687,
+    ),
+}
+
+
+class _DotRule(Exception):
+    """A rule of design §4.3 that the dot cannot meet; the text is the reason."""
+
+
+def _dot_delta(median: list) -> tuple:
+    """(dx, dy) of a median: last point minus first."""
+    return median[-1][0] - median[0][0], median[-1][1] - median[0][1]
+
+
+def _zhe_problem(entry: dict, s: object) -> str | None:
+    """zhe_shape_problem without the exception net: the rules of design
+    §4.3-2 in their order."""
+    if type(s) is not int:
+        return f"start {_si_repr(s)} is not an int"
+    strokes = entry["strokes"]
+    medians = entry["medians"]
+    if not isinstance(strokes, list):
+        return "medians: strokes is not a list"
+    if not isinstance(medians, list):
+        return "medians: medians is not a list"
+    if s < 0 or s + 8 > len(strokes):
+        return f"start {_si_repr(s)} does not leave eight of {len(strokes)} strokes"
+    if len(strokes) != len(medians):
+        return f"medians: {len(strokes)} strokes but {len(medians)} medians"
+    eight = medians[s:s + 8]
+    for k, median in enumerate(eight, s):
+        if not isinstance(median, list) or len(median) < 2:
+            return f"points: stroke {k} median has fewer than 2 points"
+        for point in median:
+            if not (
+                isinstance(point, (list, tuple))
+                and len(point) == 2
+                and all(type(v) in (int, float) and math.isfinite(v) for v in point)
+            ):
+                return f"numbers: stroke {k} has a point that is not two finite numbers"
+    a, b, c, d, e, f, g, h = eight
+    for name, k, median in (("a", 0, a), ("c", 2, c), ("g", 6, g), ("h", 7, h)):
+        dx, dy = _dot_delta(median)
+        if not (dx > 0 and abs(dy) < ZHE_H_SLOPE * dx):
+            return f"horizontal: {name} (stroke {s + k}) is not a horizontal"
+    for name, k, median in (("b", 1, b), ("e", 4, e)):
+        dx, dy = _dot_delta(median)
+        if not (dy > 0 and abs(dx) < ZHE_V_SLOPE * dy):
+            return f"vertical: {name} (stroke {s + k}) is not a vertical"
+    dx, dy = _dot_delta(d)
+    if not (dx < 0 and dy > 0):
+        return "pie direction: d does not go down to the left"
+    dx, dy = _dot_delta(f)
+    if not (dx > 0 and dy > 0):
+        return "fold direction: f does not go right and down"
+    c_dx = _dot_delta(c)[0]
+    if not c_dx > _dot_delta(a)[0]:
+        return "long horizontal: c is not longer than a"
+    if not d[0][1] < c[0][1] < d[-1][1]:
+        return "pie height: d does not cross the height of c's start"
+    if not e[0][1] > c[0][1]:
+        return "box top: e does not start below c"
+    if not b[0][1] < a[0][1]:
+        return "vertical top: b does not start above a"
+    if not d[0][0] - d[-1][0] >= ZHE_PIE_RATIO * c_dx:
+        return "pie length: d spans less than ZHE_PIE_RATIO of c in x"
+    if not d[0][0] > b[0][0]:
+        return "pie start: d does not start right of b"
+    if not d[-1][0] < e[0][0]:
+        return "pie end: d does not end left of e"
+    return None
+
+
+def zhe_shape_problem(entry: dict, s: object) -> str | None:
+    """Why strokes s..s+7 of `entry` are not a 者 without its dot (design
+    §4.3-2), or None when they are. The reason starts with the rule's word.
+    Never raises: malformed input gives a reason too."""
+    try:
+        return _zhe_problem(entry, s)
+    except Exception as e:  # malformed input must give a reason, not raise
+        return f"malformed entry: {type(e).__name__}: {e}"
+
+
+def find_dot_starts(entry: dict) -> list[int]:
+    """Every stroke number `s` that passes zhe_shape_problem, ascending."""
+    if not isinstance(entry, dict) or not isinstance(entry.get("medians"), list):
+        return []
+    return [
+        s
+        for s in range(len(entry["medians"]))
+        if zhe_shape_problem(entry, s) is None
+    ]
+
+
+def _dot_corner(fold: list) -> tuple:
+    """The fold's corner: of its points but the last, the one with the
+    largest x - y (the first of equals)."""
+    best = None
+    for point in fold[:-1]:
+        if best is None or point[0] - point[1] > best[0] - best[1]:
+            best = point
+    return best
+
+
+def _dot_cover_y(horizontal: list, x: float) -> float | None:
+    """y of the median `horizontal` at `x` on its first segment (p, q) with
+    p.x <= x <= q.x (p.y when the two x are equal), or None."""
+    for p, q in zip(horizontal, horizontal[1:]):
+        if p[0] <= x <= q[0]:
+            if p[0] == q[0]:
+                return p[1]
+            return p[1] + (x - p[0]) / (q[0] - p[0]) * (q[1] - p[1])
+    return None
+
+
+def _dot_build(entry: dict, s: int, dot: ZheDot) -> tuple[str, list]:
+    """The written path and median of the dot for the 者 at `s` (design
+    §4.3-3), without the outline guard. Raises _DotRule when the corner,
+    gap or scale rule fails."""
+    medians = entry["medians"]
+    cx, cy_corner = _dot_corner(medians[s + 5])
+    cy = _dot_cover_y(medians[s + 2], cx)
+    if cy is None:
+        raise _DotRule(f"cover: the long horizontal does not reach the corner x {cx!r}")
+    gap = cy_corner - cy
+    if not gap > 0:
+        raise _DotRule(f"gap: {gap!r} is not positive")
+    scale = min(1, gap / dot.gap)
+    if scale < DOT_MIN_SCALE:
+        raise _DotRule(f"scale: {scale!r} < DOT_MIN_SCALE")
+    ax, ay = dot.anchor
+    m = dot.median
+    mid = (m[0][1] + m[-1][1]) / 2 - ay
+    shift = mid / dot.gap * gap - mid * scale
+
+    def move(x: float, y: float) -> tuple:
+        return cx + (x - ax) * scale, cy_corner + shift + (y - ay) * scale
+
+    tokens: list = []
+    pending: list = []
+    for tok in _SPLIT_TOKEN.findall(dot.path):
+        if tok.isalpha():
+            tokens.append(tok)
+            continue
+        pending.append(float(tok))
+        if len(pending) == 2:
+            x, y = move(*pending)
+            tokens += [_split_number(float(x)), _split_number(float(y))]
+            pending = []
+    median = [[_si_round(x), _si_round(y)] for x, y in (move(*p) for p in m)]
+    return " ".join(tokens), median
+
+
+def _dot_guard_problem(entry: dict, path: str, median: list) -> str | None:
+    """Outline guard of design §4.3-4 on the written dot: every number of
+    its path and median is in [0, 100], and its outline is at least
+    DOT_MIN_GAP from every stroke of `entry`."""
+    numbers = [float(tok) for tok in _SPLIT_TOKEN.findall(path) if not tok.isalpha()]
+    numbers += [v for point in median for v in point]
+    if any(not 0 <= v <= 100 for v in numbers):
+        return "range: a dot number is outside [0, 100]"
+    line = polyline(path)
+    for i, other in enumerate(entry["strokes"]):
+        gap = outline_distance(line, polyline(other))
+        if gap < DOT_MIN_GAP:
+            return f"clearance: stroke {i} is {gap:.4g} from the dot (< DOT_MIN_GAP)"
+    return None
+
+
+def _add_dot(entry: dict, s: object, name: object) -> dict:
+    problem = zhe_shape_problem(entry, s)
+    if problem is not None:
+        raise _DotRule(problem)
+    dot = ZHE_DOTS.get(name) if isinstance(name, str) else None
+    if dot is None:
+        raise _DotRule(f"dot: no dot template {_si_repr(name)}")
+    path, median = _dot_build(entry, s, dot)
+    problem = _dot_guard_problem(entry, path, median)
+    if problem is not None:
+        raise _DotRule(problem)
+    strokes = list(entry["strokes"])
+    medians = copy.deepcopy(entry["medians"])
+    strokes.insert(s + 4, path)
+    medians.insert(s + 4, median)
+    return {"strokes": strokes, "medians": medians}
+
+
+def add_dot(char: str, entry: dict, op: dict) -> dict:
+    """Return a new entry with the dot of template ZHE_DOTS[op["dot"]] put
+    into the 者 at op["start"] as stroke start + 4 (design §4.3); the
+    strokes from there on shift back by one, every stroke is kept as is and
+    `entry` is not changed. A rule failure and every ValueError,
+    IndexError, KeyError, TypeError or ZeroDivisionError raised on the way
+    become FixError("bad_dot"); any other exception is an internal bug and
+    propagates."""
+    start = op.get("start") if isinstance(op, dict) else None
+    name = op.get("dot") if isinstance(op, dict) else None
+    try:
+        return _add_dot(entry, start, name)
+    except _DotRule as e:
+        raise FixError("bad_dot", f"{char} start {_si_repr(start)}: {e}") from None
+    except (ValueError, IndexError, KeyError, TypeError, ZeroDivisionError) as e:
+        raise FixError(
+            "bad_dot", f"{char} start {_si_repr(start)}: {type(e).__name__}: {e}"
+        ) from e
+
+
+def apply_op(char: str, entry: dict, op: dict, position: int) -> dict:
+    """Apply one op other than a leading use_source to `entry` (`position`
+    is its index in the fix's ops, for the message). reorder, split_cao,
+    si_bottom and add_dot; anything else is unsupported_op."""
+    op_type = _op_type(op)
+    if op_type == "reorder":
+        return _reorder(char, entry, op)
+    if op_type == "split_cao":
+        return split_cao(char, entry, op)
+    if op_type == "si_bottom":
+        return si_bottom(char, entry, op)
+    if op_type == "add_dot":
+        return add_dot(char, entry, op)
+    raise FixError(
+        "unsupported_op", f"op {op_type!r} at position {position} is not supported"
+    )
+
+
+def _check_si_starts(char: str, ops: list) -> None:
+    problem = _si_starts_problem(ops)
+    if problem is not None:
+        raise FixError("bad_si", f"{char} starts: {problem}")
+
+
+def apply_ops(char: str, entry: dict, ops: list[dict]) -> dict:
+    """Apply `ops` (no use_source: here it is unsupported_op) to `entry` in
+    order, after the si_bottom start check of apply_fixes. The fix builder,
+    the board and approval tool and the data tests use it."""
+    _check_si_starts(char, ops)
+    for position, op in enumerate(ops):
+        entry = apply_op(char, entry, op, position)
+    return entry
+
+
 def apply_fixes(
     output: dict[str, dict],
     chosen: dict[str, tuple[str, dict]],
@@ -1407,9 +1724,11 @@ def apply_fixes(
     source entry hash (source_hash_mismatch), non-empty ops (empty_ops), the
     starts of the entry's si_bottom ops (ints, strictly ascending, at least 6
     apart; bad_si), then the ops in order (unsupported_op, bad_reorder,
-    bad_split, bad_si). `reorder`, `split_cao` and `si_bottom` may come at
-    any position; each applies to the entry as left by the ops before it (the
-    default lookup entry, or use_source's).
+    bad_split, bad_si, bad_dot). `reorder`, `split_cao`, `si_bottom` and
+    `add_dot` may come at any position; each applies to the entry as left by
+    the ops before it (the default lookup entry, or use_source's). Every op
+    but a leading use_source goes through apply_op, and the start check is
+    the one apply_ops makes.
     """
     if override_indexes is None:
         override_indexes = {}
@@ -1462,25 +1781,13 @@ def apply_fixes(
             )
         if not ops:
             raise FixError("empty_ops", f"fix for {char!r} has no ops")
-        si_problem = _si_starts_problem(ops)
-        if si_problem is not None:
-            raise FixError("bad_si", f"{char} starts: {si_problem}")
+        _check_si_starts(char, ops)
         entry = output.get(char)
         for position, op in enumerate(ops):
-            op_type = _op_type(op)
-            if op_type == "use_source" and position == 0:
+            if position == 0 and _op_type(op) == "use_source":
                 entry = _convert_entry(raw)
-            elif op_type == "reorder":
-                entry = _reorder(char, entry, op)
-            elif op_type == "split_cao":
-                entry = split_cao(char, entry, op)
-            elif op_type == "si_bottom":
-                entry = si_bottom(char, entry, op)
             else:
-                raise FixError(
-                    "unsupported_op",
-                    f"op {op_type!r} at position {position} is not supported",
-                )
+                entry = apply_op(char, entry, op, position)
         output[char] = entry
         if is_override:
             chosen[char] = (source, raw)

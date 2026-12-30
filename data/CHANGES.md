@@ -119,3 +119,23 @@ falling stroke and the right dot.
   of 糸.
 
 글자: 變 戀 緣 緩 編 緖 綿 紙 線 級 綠 結 練 約 給 終 經 羅 細 續 純 絶 總 統 繼 紀 納 絲 績 組 織 縮 紅 綱 絡 紋 紛 維 縱 絹 糾 緯 絃
+
+## 2026-12-30 (者 add_dot)
+
+The dot of 者 is added in the characters below, so that 者 is drawn with nine
+strokes as in the Korean exam form.
+
+- Shape. The outline and median of the dot are those of the dot stroke of 堵
+  (for 者 都), 箸 (for 署 著 暑) or 緖 (for 諸) in the pinned AnimCJK Japanese
+  file, moved to the corner of the 日 below it and made smaller where the gap
+  under the long horizontal is smaller. No other stroke changes.
+- Stroke order. The dot is the fifth stroke of 者, after the left falling
+  stroke and before 日. Each character has one stroke more and now has the
+  Korean exam stroke count.
+- 著 is changed for the second time: its 艹 was split in the 2026-12-29
+  section, and its dot is added here.
+- Op. In `tools/hanja_stroke_fixes.json`, each character's entry ends with one
+  `add_dot` op whose `start` is the index of the first stroke of 者 and whose
+  `dot` names the character the dot is taken from.
+
+글자: 者 都 署 著 諸 暑

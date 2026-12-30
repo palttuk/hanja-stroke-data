@@ -297,6 +297,18 @@
       ]
     },
     {
+      "char": "暑",
+      "source": "animcjk-ja",
+      "source_sha256": "e5a970aff715a4a083656059e71f4eeab036b56da4f6538b00736a60b5d11a43",
+      "ops": [
+        {
+          "type": "add_dot",
+          "start": 4,
+          "dot": "箸"
+        }
+      ]
+    },
+    {
       "char": "暮",
       "source": "animcjk-ja",
       "source_sha256": "414354cc4e9aba060ec56d3826d5a7bf94bbc400a0c09ad2ebbbcf74b49ca65d",
@@ -894,6 +906,18 @@
       ]
     },
     {
+      "char": "署",
+      "source": "animcjk-ja",
+      "source_sha256": "13d8d2c7bf839fcf21f3522414cc69f25960660d612c8bd4c7d5c8be2c5137b7",
+      "ops": [
+        {
+          "type": "add_dot",
+          "start": 5,
+          "dot": "箸"
+        }
+      ]
+    },
+    {
       "char": "羅",
       "source": "animcjk-ja",
       "source_sha256": "96be26f473f25222acaa186aa6a3f8bb729f10180dbb9f0d7951de7269dc2fc3",
@@ -901,6 +925,18 @@
         {
           "type": "si_bottom",
           "start": 5
+        }
+      ]
+    },
+    {
+      "char": "者",
+      "source": "animcjk-ko",
+      "source_sha256": "4e372cd10a3b3fd9ca1086278a2025def6a1f6d9181317842b530e30a3c842c9",
+      "ops": [
+        {
+          "type": "add_dot",
+          "start": 0,
+          "dot": "堵"
         }
       ]
     },
@@ -1251,6 +1287,11 @@
         {
           "type": "split_cao",
           "start": 0
+        },
+        {
+          "type": "add_dot",
+          "start": 4,
+          "dot": "箸"
         }
       ]
     },
@@ -1470,6 +1511,18 @@
       ]
     },
     {
+      "char": "諸",
+      "source": "animcjk-ja",
+      "source_sha256": "cca3d7e6b2c883370c504117cb5edd85a8d36c9185c4efcca234855b99131c1a",
+      "ops": [
+        {
+          "type": "add_dot",
+          "start": 7,
+          "dot": "緖"
+        }
+      ]
+    },
+    {
       "char": "諾",
       "source": "animcjk-ja",
       "source_sha256": "42eeb3de6aa94f6f1292cceb706f065ec8bc85c50c0d76749206e2d1588a8722",
@@ -1544,6 +1597,18 @@
       "ops": [
         {
           "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "都",
+      "source": "animcjk-ko",
+      "source_sha256": "e0f9ae993075fa2ba249c5dfdb2dc33e5ebb9b636b60c7da2345b7c2834d6b44",
+      "ops": [
+        {
+          "type": "add_dot",
+          "start": 0,
+          "dot": "堵"
         }
       ]
     },

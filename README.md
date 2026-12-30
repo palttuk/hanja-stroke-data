@@ -54,6 +54,14 @@ The sha256 of each upstream file is pinned in `tools/generate_hanja_strokes.py`
     糸 is drawn vertical, left falling stroke, right dot. The number of
     strokes does not change. An entry has one such op per changed 糸, in
     ascending `start` order.
+  - `add_dot`: put the missing dot into the 者 whose first stroke is `start`,
+    as its fifth stroke (after the left falling stroke, before 日). The dot's
+    outline and median are taken from the dot stroke of the character named
+    by `dot` (堵, 箸 or 緖, in the pinned AnimCJK Japanese file), moved to the
+    corner of the 日 and scaled down, never up, to fit the gap under the long
+    horizontal. Every other stroke is kept as it is; each stroke that came
+    after the left falling stroke (the 日 and anything after it) moves one
+    place later, so the entry has one stroke more.
 - `data/CHANGES.md`: how and when the data was changed from its upstream form,
   placed beside the modified files.
 - `ARPHICPL.TXT`: the Arphic Public License text, as shipped with AnimCJK at
