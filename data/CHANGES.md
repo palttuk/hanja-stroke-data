@@ -160,3 +160,31 @@ drawn with four strokes as in the Korean exam form.
   the size of the new dots.
 
 글자: 達 導 連 送 逆 造 進 退 逃 迎 遇 遊 遺 適 避 途 蓮 迫 巡 述 逸 追 透 還 遣 迷 返 逝 遂 遵 逮 逐 遍
+
+## 2026-12-31 (八 open_ba)
+
+The two dots that lean towards each other at the top of a part (丷) become
+two strokes that open outwards (八) in the characters below, as in the Korean
+exam form.
+
+- Shape. The outlines and medians of the two strokes are those of another
+  character in the pinned AnimCJK files, moved and scaled as a pair: 閱
+  (Traditional Chinese file) for 隊 送 益 尊 脫 兼 謙 悅 猶 廉 遂 銳 遵 嫌, 勝
+  (Korean file) for 券 拳 弊 騰 幣, 半 (Korean file) for 判 伴 and 平 (Korean
+  file) for 評.
+- Room for the two strokes. In 尊 遵 廉 兼 the strokes under them are first
+  made 4 to 8 percent shorter from the bottom up, so that they start lower.
+  Only their heights change. No other stroke changes in any character.
+- Stroke order and stroke count do not change: the left stroke, then the right
+  stroke, at the places of the two dots.
+- 送 遂 遵 were also changed in the 2026-12-30 (辶 two_dots) section. Their
+  entries now have the ops of this section after the `two_dots` op, and the
+  part that section left (八) has the exam form now.
+- Ops. In `tools/hanja_stroke_fixes.json`, each character's entry ends with one
+  `open_ba` op: `start` is the index of the left stroke, `form` the character
+  the two strokes come from, `scale` their size and `at` the point where the
+  left stroke starts. In 尊 遵 廉 兼 a `lower_part` op comes right before it:
+  `start` and `end` are the first and last stroke that are lowered and `scale`
+  is their new height.
+
+글자: 隊 送 益 尊 券 脫 判 評 兼 謙 拳 悅 猶 弊 騰 廉 伴 遂 銳 遵 幣 嫌

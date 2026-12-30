@@ -71,6 +71,26 @@ character the default lookup did not find. Ops:
               become strokes k and k+1 (one stroke more). A start, scale,
               shape, range or outline-gap (CHAK_MIN_GAP, or one outline
               inside another) failure is bad_two_dots. May come at any position.
+  open_ba     {"type": "open_ba", "start": k, "form": F, "scale": S,
+              "at": [x, y]}: strokes k, k+1 must be two dots leaning inward
+              (丷; see inward_pair_problem). They are replaced by the two
+              strokes of 八 of template BA_PAIRS[F] (閱, 勝, 半 or 平), moved
+              so that the first point of the template's left median lands on
+              (x, y) (each an int or float in [0, 100]) and scaled by S about
+              it (BA_MIN_SCALE <= S <= BA_MAX_SCALE, int or float); the stroke
+              count stays. A start, form, scale, at, shape, range or
+              outline-gap (BA_MIN_GAP, or one outline inside another) failure
+              is bad_open_ba. May come at any position.
+  lower_part  {"type": "lower_part", "start": a, "end": b, "scale": S}:
+              strokes a..b (ints, both ends included, a <= b, at least one
+              stroke left out) have every point (x, y) of their outline and
+              median moved to (x, B - (B - y) * S), B the largest y written
+              in them, so their bottom stays and the rest comes down
+              (LOWER_MIN_SCALE <= S < 1, int or float); the stroke count
+              stays. A start, end, scale, shape, range or outline-gap
+              (BA_MIN_GAP from every stroke not lowered, or one outline
+              inside another) failure is bad_lower_part. May come at any
+              position (the table puts it before the character's open_ba).
 
 Usage:
   python3 tools/scripts/generate_hanja_strokes.py            # write strokes_*.json
@@ -414,7 +434,8 @@ class FixError(Exception):
 
     `reason` is one of: missing_char, unknown_source, use_source_default,
     source_mismatch, override_missing_char, source_hash_mismatch, empty_ops,
-    unsupported_op, bad_reorder, bad_split, bad_si, bad_dot, bad_two_dots.
+    unsupported_op, bad_reorder, bad_split, bad_si, bad_dot, bad_two_dots,
+    bad_open_ba, bad_lower_part.
     """
 
     def __init__(self, reason: str, message: str) -> None:
@@ -1476,8 +1497,8 @@ ZHE_DOTS: dict[str, ZheDot] = {
 
 
 class _DotRule(Exception):
-    """A rule that a dot op (add_dot, two_dots) cannot meet; the text is the
-    reason."""
+    """A rule that a dot op (add_dot, two_dots, open_ba) or lower_part
+    cannot meet; the text is the reason."""
 
 
 def _dot_delta(median: list) -> tuple:
@@ -1667,16 +1688,20 @@ def _dot_polyline(path: str) -> list[tuple[float, float]]:
 
 
 def _inside_outline(point: tuple, line: list) -> bool:
-    """Whether `point` is inside the closed polyline `line` (even-odd rule,
-    the last point joined to the first)."""
+    """Whether `point` is inside the closed polyline `line` (the last point
+    joined to the first) by the non-zero rule, as the app fills a stroke:
+    the edges crossing the horizontal ray right of `point` are counted +1
+    going down and -1 going up, and the point is inside when the sum (the
+    winding number) is not 0. A part of an outline that crosses itself is
+    inside when it is wound more times one way round than the other."""
     x, y = point
-    inside = False
+    winding = 0
     for a, b in zip(line, line[1:] + line[:1]):
         if (a[1] > y) != (b[1] > y):
             cross_x = a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1])
             if x < cross_x:
-                inside = not inside
-    return inside
+                winding += 1 if b[1] > a[1] else -1
+    return winding != 0
 
 
 def _dot_clearance(
@@ -1686,8 +1711,9 @@ def _dot_clearance(
     outline `path` is not clear of, read with _dot_polyline: (i, distance)
     when the outlines are closer than `min_gap`; (i, None) when they are
     apart but one lies inside the other (the dot's first vertex inside the
-    stroke's outline or the stroke's first vertex inside the dot's). None
-    when the dot is clear of every stroke."""
+    stroke's outline or the stroke's first vertex inside the dot's, by the
+    non-zero rule of _inside_outline). None when the dot is clear of every
+    stroke."""
     line = _dot_polyline(path)
     for i, other in enumerate(strokes):
         if i == skip:
@@ -1796,14 +1822,15 @@ CHAK_PAIR_DY: tuple[float, float] = (5, 20)
 # 過's bend start: the template point put on z's first median point.
 CHAK_ANCHOR: tuple[float, float] = (9.67, 44.73)
 # Each written dot must stay this far from every other outline (and neither
-# may lie inside the other; see _dot_clearance).
+# may lie inside the other by the non-zero rule; see _dot_clearance).
 CHAK_MIN_GAP: float = 1.0
 # The op's scale is from this to 1.
 CHAK_MIN_SCALE: float = 0.5
 
 
 class ChakDot(NamedTuple):
-    """A dot of the 辶 template: its outline and median."""
+    """A template stroke: its outline and median (a dot of the 辶 template,
+    or one side of a BaPair)."""
 
     path: str
     median: tuple[tuple[float, float], ...]
@@ -1852,17 +1879,29 @@ def _chak_small(median: list) -> bool:
     return 0 < dx < CHAK_DOT_MAX and 0 < dy < CHAK_DOT_MAX
 
 
-def _chak_start_problem(entry: object, k: object) -> str | None:
-    """The start rules: k is an int, not negative, and leaves three
-    strokes (when the strokes are a list; otherwise the shape rule fails)."""
+def _start_leaves_problem(
+    entry: object, k: object, count: int, count_word: str
+) -> str | None:
+    """The start rules of two_dots, open_ba and lower_part: k is an int, not
+    negative, and leaves `count` strokes (`count_word` in the reason) when
+    the strokes are a list (otherwise the shape rule fails)."""
     if type(k) is not int:
         return f"start {_si_repr(k)} is not an int"
     if k < 0:
         return f"start {_si_repr(k)} is negative"
     strokes = entry.get("strokes") if isinstance(entry, dict) else None
-    if isinstance(strokes, list) and k + 3 > len(strokes):
-        return f"start {_si_repr(k)} does not leave three of {len(strokes)} strokes"
+    if isinstance(strokes, list) and k + count > len(strokes):
+        return (
+            f"start {_si_repr(k)} does not leave {count_word} of {len(strokes)} "
+            "strokes"
+        )
     return None
+
+
+def _chak_start_problem(entry: object, k: object) -> str | None:
+    """The start rules: k is an int, not negative, and leaves three
+    strokes (when the strokes are a list; otherwise the shape rule fails)."""
+    return _start_leaves_problem(entry, k, 3, "three")
 
 
 def _chak_shape_problem(entry: dict, k: int) -> str | None:
@@ -1962,6 +2001,43 @@ def _chak_build(entry: dict, k: int, scale: float) -> list[tuple[str, list]]:
     return [_move_template(dot.path, dot.median, move) for dot in CHAK_DOTS]
 
 
+def _written_strokes_problem(
+    strokes: list,
+    k: int,
+    written: list[tuple[str, list]],
+    names: tuple[str, ...],
+    noun: str,
+    min_gap: float,
+    gap_name: str,
+    added: int,
+) -> str | None:
+    """The guard of two_dots and open_ba on the strokes written at k, k+1,
+    ... of `strokes` (`written`: their path and median, named `names`, each
+    "the <name> <noun>" in a reason). First range: every number of each
+    written stroke is in [0, 100]. Then gap, in the same order: each is at
+    least `min_gap` (`gap_name` in the reason) from every other stroke of
+    `strokes` and neither lies inside the other (_dot_clearance). A stroke
+    after them is numbered as before the op, which added `added` strokes."""
+    for name, (path, median) in zip(names, written):
+        if not _written_in_range(path, median):
+            return f"range of the {name} {noun} leaves [0, 100]"
+    for i, name in enumerate(names):
+        close = _dot_clearance(strokes[k + i], strokes, min_gap, k + i)
+        if close is not None:
+            j, gap = close
+            if k <= j < k + len(names):
+                other = f"the {names[j - k]} {noun}"
+            else:
+                other = f"stroke {j if j < k else j - added}"
+            if gap is None:
+                return (
+                    f"gap from the {name} {noun} to {other} is none: one is inside "
+                    "the other"
+                )
+            return f"gap from the {name} {noun} to {other} is {gap!r} (< {gap_name})"
+    return None
+
+
 def _two_dots(entry: dict, k: object, scale: object) -> dict:
     problem = _chak_start_problem(entry, k)
     if problem is not None:
@@ -1978,25 +2054,11 @@ def _two_dots(entry: dict, k: object, scale: object) -> dict:
     medians = copy.deepcopy(entry["medians"])
     strokes[k:k + 1] = [path for path, _ in dots]
     medians[k:k + 1] = [median for _, median in dots]
-    for name, (path, median) in zip(_CHAK_DOT_NAMES, dots):
-        if not _written_in_range(path, median):
-            raise _DotRule(f"range of the {name} dot leaves [0, 100]")
-    for i, name in enumerate(_CHAK_DOT_NAMES):
-        close = _dot_clearance(strokes[k + i], strokes, CHAK_MIN_GAP, k + i)
-        if close is not None:
-            j, gap = close
-            if j in (k, k + 1):
-                other = f"the {_CHAK_DOT_NAMES[j - k]} dot"
-            else:
-                other = f"stroke {j if j < k else j - 1}"
-            if gap is None:
-                raise _DotRule(
-                    f"gap from the {name} dot to {other} is none: one is inside "
-                    "the other"
-                )
-            raise _DotRule(
-                f"gap from the {name} dot to {other} is {gap!r} (< CHAK_MIN_GAP)"
-            )
+    problem = _written_strokes_problem(
+        strokes, k, dots, _CHAK_DOT_NAMES, "dot", CHAK_MIN_GAP, "CHAK_MIN_GAP", 1
+    )
+    if problem is not None:
+        raise _DotRule(problem)
     return {"strokes": strokes, "medians": medians}
 
 
@@ -2018,10 +2080,445 @@ def two_dots(char: str, entry: dict, op: dict) -> dict:
     )
 
 
+# --- open_ba (stage 2-6) ------------------------------------------------------
+#
+# 八 written as two dots leaning inward (丷): strokes k, k+1 are the left
+# stroke a and the right stroke b (their medians; dx, dy are last point minus
+# first). They are replaced by the two strokes of 八 of a template character
+# (BA_PAIRS[form]), moved so that the first point of the template's left
+# median lands on the op's `at` and scaled by the op's scale about it; the
+# stroke count stays. The template, scale and `at` are written in the op (they
+# were picked for the room beside the other strokes, not by a rule). Formulas
+# are evaluated exactly as written in the stage 2-6 design (part 1 of its plan
+# document, sections 3 to 5); numbers are rounded only when written. Standard
+# library only, in this file, for the same reason as split_cao.
+
+# Shape rule: a goes right and down, each 0 < d < BA_LEFT_MAX; b goes left
+# (-BA_RIGHT_DX < dx < 0) and down (0 < dy < BA_RIGHT_DY); the two ends meet:
+# b's end is 0 < x < BA_TAIL_DX right of a's end and less than BA_TAIL_DY
+# above or below it.
+BA_LEFT_MAX: float = 15
+BA_RIGHT_DX: float = 15
+BA_RIGHT_DY: float = 25
+BA_TAIL_DX: float = 25
+BA_TAIL_DY: float = 8
+# The op's scale is from BA_MIN_SCALE to BA_MAX_SCALE.
+BA_MIN_SCALE: float = 0.5
+BA_MAX_SCALE: float = 1.5
+# Each written stroke must stay this far from every other outline (and
+# neither may lie inside the other by the non-zero rule; see _dot_clearance).
+BA_MIN_GAP: float = 1.0
+
+
+class BaPair(NamedTuple):
+    """The two strokes of 八 of a template character: left and right."""
+
+    left: ChakDot
+    right: ChakDot
+
+
+# The two strokes of 八 (stroke numbers from 0 in brackets) after
+# _convert_entry, the same as shipped: 閱 (8, 9) of the pinned AnimCJK ZhHant
+# (graphicsZhHant.txt, sha256 0ef2ff93d3b9...), 勝 (4, 5), 半 (0, 1) and 平
+# (1, 2) of the pinned AnimCJK Ko (graphicsKo.txt, sha256 7e703f34df54...).
+# The template point moved to the op's `at` is left.median[0].
+BA_PAIRS: dict[str, BaPair] = {
+    "閱": BaPair(
+        left=ChakDot(
+            path=(
+                "M 43.65 36.43 C 42.87 40.14 38.96 43.46 34.67 47.27 C 31.15 "
+                "50.29 33.4 50.1 35.64 48.83 C 40.62 46.09 44.14 43.95 48.05 "
+                "41.11 C 49.51 40.04 48.54 38.87 47.56 37.6 C 46.58 36.33 44.14 "
+                "34.28 43.65 36.43 Z"
+            ),
+            median=((44.63, 36.04), (45.61, 39.75), (33.59, 49.12)),
+        ),
+        right=ChakDot(
+            path=(
+                "M 52.25 37.7 C 56.45 41.89 61.23 45.7 62.79 47.07 C 64.26 "
+                "48.44 66.6 48.54 65.72 43.85 C 65.23 41.6 62.79 39.65 53.91 "
+                "36.33 C 51.76 35.55 50.29 35.84 52.25 37.7 Z"
+            ),
+            median=((52.15, 36.62), (62.89, 43.65), (64.84, 47.27)),
+        ),
+    ),
+    "勝": BaPair(
+        left=ChakDot(
+            path=(
+                "M 46.0 19.53 C 45.12 21.39 43.65 23.73 41.6 26.66 C 41.21 "
+                "27.05 41.21 27.44 41.6 27.83 C 41.99 27.93 42.38 27.83 42.87 "
+                "27.54 C 47.17 24.32 50.39 22.17 52.54 21.0 C 53.52 20.7 53.81 "
+                "20.21 53.61 19.63 C 53.22 18.65 52.44 17.68 51.27 16.7 C 50.2 "
+                "15.82 48.93 15.23 47.66 15.23 C 46.78 15.23 46.39 15.82 46.48 "
+                "16.99 C 46.68 17.77 46.48 18.55 46.0 19.53 Z"
+            ),
+            median=((47.27, 15.72), (49.8, 19.82), (42.09, 27.25)),
+        ),
+        right=ChakDot(
+            path=(
+                "M 67.29 15.53 C 69.43 18.95 71.19 21.09 72.75 21.78 C 73.54 "
+                "22.07 74.32 21.88 75.0 21.09 C 75.39 20.41 75.59 19.53 75.59 "
+                "18.55 C 75.2 16.02 72.95 13.87 68.85 12.3 C 67.87 11.91 67.19 "
+                "11.72 66.6 11.91 C 66.21 12.01 66.02 12.4 66.02 13.09 C 66.02 "
+                "13.77 66.41 14.65 67.29 15.53 Z"
+            ),
+            median=((66.7, 12.79), (74.02, 21.48)),
+        ),
+    ),
+    "半": BaPair(
+        left=ChakDot(
+            path=(
+                "M 23.14 32.23 C 22.36 33.4 22.85 34.28 24.02 33.59 C 30.86 "
+                "28.71 33.98 25.78 38.18 22.95 C 39.55 21.88 39.84 20.9 38.96 "
+                "19.82 C 37.89 18.46 36.62 17.58 34.67 16.8 C 32.71 15.92 31.54 "
+                "15.62 30.57 16.02 C 29.59 16.11 29.59 16.7 29.79 17.68 C 30.18 "
+                "22.95 25.2 28.61 23.14 32.23 Z"
+            ),
+            median=((30.47, 16.89), (34.28, 21.68), (23.34, 33.11)),
+        ),
+        right=ChakDot(
+            path=(
+                "M 65.62 18.95 C 67.29 20.51 69.34 23.14 71.09 25.2 C 71.88 "
+                "26.07 72.85 26.66 74.02 26.66 C 74.8 26.66 75.39 26.17 75.78 "
+                "25.29 C 76.17 24.32 76.46 22.75 75.98 20.7 C 75.68 19.43 74.22 "
+                "17.29 72.17 16.31 C 67.48 14.06 64.06 13.38 63.18 13.77 C 62.7 "
+                "13.96 62.5 14.55 62.7 15.43 C 62.79 16.21 63.87 17.29 65.62 "
+                "18.95 Z"
+            ),
+            median=((63.09, 14.75), (70.8, 19.43), (74.9, 25.98)),
+        ),
+    ),
+    "平": BaPair(
+        left=ChakDot(
+            path=(
+                "M 29.69 28.22 C 28.61 30.08 25.88 33.98 21.68 40.14 C 20.9 "
+                "41.21 21.39 42.09 22.46 41.41 C 30.37 35.94 35.16 31.54 38.57 "
+                "29.59 C 39.94 28.71 40.23 27.64 39.45 26.66 C 38.48 25.29 36.91 "
+                "24.51 35.16 23.63 C 33.4 22.75 32.23 22.46 31.35 22.75 C 30.47 "
+                "22.95 30.27 23.34 30.57 24.41 C 30.86 25.49 30.37 26.86 29.69 "
+                "28.22 Z"
+            ),
+            median=((31.15, 23.24), (34.47, 28.52), (21.97, 40.82)),
+        ),
+        right=ChakDot(
+            path=(
+                "M 63.48 25.68 C 65.14 27.64 67.68 31.05 69.53 33.69 C 70.12 "
+                "34.67 70.9 35.25 72.07 35.45 C 72.56 35.45 73.93 35.16 74.51 "
+                "34.47 C 75.0 33.59 75.1 32.03 75.0 30.08 C 74.9 28.52 73.93 "
+                "26.95 71.97 25.59 C 67.29 22.36 63.38 20.12 62.5 20.41 C 62.01 "
+                "20.51 61.23 21.09 61.23 21.97 C 61.23 22.75 62.01 23.83 63.48 "
+                "25.68 Z"
+            ),
+            median=((61.91, 21.29), (70.7, 29.1), (73.14, 34.96)),
+        ),
+    ),
+}
+_BA_SIDE_NAMES = ("left", "right")
+
+
+def _ba_start_problem(entry: object, k: object) -> str | None:
+    """The start rules: k is an int, not negative, and leaves two strokes
+    (when the strokes are a list; otherwise the shape rule fails)."""
+    return _start_leaves_problem(entry, k, 2, "two")
+
+
+def _ba_shape_problem(entry: dict, k: int) -> str | None:
+    """The shape rules after the start rules, in the design's order."""
+    strokes = entry["strokes"]
+    medians = entry["medians"]
+    if not isinstance(strokes, list) or not isinstance(medians, list):
+        return "shape needs strokes and medians that are lists"
+    if len(strokes) != len(medians):
+        return (
+            f"shape needs a median per stroke ({len(strokes)} strokes, "
+            f"{len(medians)} medians)"
+        )
+    for i in (k, k + 1):
+        if not _chak_median_ok(medians[i]):
+            return f"shape needs stroke {i}'s {_CHAK_MEDIAN_RULE}"
+    a, b = medians[k], medians[k + 1]
+    a_dx, a_dy = _dot_delta(a)
+    b_dx, b_dy = _dot_delta(b)
+    if not 0 < a_dx < BA_LEFT_MAX:
+        return f"shape needs the left stroke {k} to go right less than BA_LEFT_MAX"
+    if not 0 < a_dy < BA_LEFT_MAX:
+        return f"shape needs the left stroke {k} to go down less than BA_LEFT_MAX"
+    if not -BA_RIGHT_DX < b_dx < 0:
+        return (
+            f"shape needs the right stroke {k + 1} to go left less than BA_RIGHT_DX"
+        )
+    if not 0 < b_dy < BA_RIGHT_DY:
+        return (
+            f"shape needs the right stroke {k + 1} to go down less than BA_RIGHT_DY"
+        )
+    if not 0 < b[-1][0] - a[-1][0] < BA_TAIL_DX:
+        return (
+            "shape needs the right stroke to end less than BA_TAIL_DX right of the "
+            "left stroke's end"
+        )
+    if not abs(b[-1][1] - a[-1][1]) < BA_TAIL_DY:
+        return (
+            "shape needs the two ends less than BA_TAIL_DY above or below each other"
+        )
+    return None
+
+
+def inward_pair_problem(entry: dict, k: object) -> str | None:
+    """Why strokes k, k+1 of `entry` are not two dots leaning inward (stage
+    2-6 design section 3), or None when they are. The reason's first word is
+    "start" or "shape". Never raises: malformed input gives a shape reason.
+    The rule only checks the place: a 丷 that is right as it is (前) passes
+    too, and a 八 does not, so open_ba cannot be applied twice."""
+    try:
+        return _ba_start_problem(entry, k) or _ba_shape_problem(entry, k)
+    except Exception as e:  # malformed input must give a reason, not raise
+        return f"shape cannot read the entry: {type(e).__name__}: {e}"
+
+
+def _ba_op_problem(form: object, scale: object, at: object) -> str | None:
+    """The form, scale and at rules of the op, in that order."""
+    if not isinstance(form, str) or form not in BA_PAIRS:
+        return f"form {_si_repr(form)} is not one of {' '.join(BA_PAIRS)}"
+    if type(scale) not in (int, float):
+        return f"scale {_si_repr(scale)} is not a number"
+    if not BA_MIN_SCALE <= scale <= BA_MAX_SCALE:  # NaN fails here
+        return f"scale {_si_repr(scale)} is not from BA_MIN_SCALE to BA_MAX_SCALE"
+    if not isinstance(at, list) or len(at) != 2:
+        return f"at {_si_repr(at)} is not a list of two numbers"
+    # In [0, 100] also means finite (NaN and infinities fail).
+    if not all(type(v) in (int, float) and 0 <= v <= 100 for v in at):
+        return f"at {_si_repr(at)} is not two numbers from 0 to 100"
+    return None
+
+
+def _ba_build(form: str, scale: float, at: list) -> list[tuple[str, list]]:
+    """The written path and median of the left and right stroke: every point
+    (x, y) of BA_PAIRS[form] moved to (at.x + (x - X) * scale,
+    at.y + (y - Y) * scale), (X, Y) the template's left median's first point
+    (stage 2-6 design section 4), without the guard."""
+    pair = BA_PAIRS[form]
+    base_x, base_y = pair.left.median[0]
+    at_x, at_y = at
+
+    def move(x: float, y: float) -> tuple:
+        return at_x + (x - base_x) * scale, at_y + (y - base_y) * scale
+
+    return [_move_template(stroke.path, stroke.median, move) for stroke in pair]
+
+
+def _open_ba(entry: dict, k: object, form: object, scale: object, at: object) -> dict:
+    problem = (
+        _ba_start_problem(entry, k)
+        or _ba_op_problem(form, scale, at)
+        or inward_pair_problem(entry, k)
+    )
+    if problem is not None:
+        raise _DotRule(problem)
+    written = _ba_build(form, scale, at)
+    strokes = list(entry["strokes"])
+    medians = copy.deepcopy(entry["medians"])
+    strokes[k:k + 2] = [path for path, _ in written]
+    medians[k:k + 2] = [median for _, median in written]
+    problem = _written_strokes_problem(
+        strokes, k, written, _BA_SIDE_NAMES, "stroke", BA_MIN_GAP, "BA_MIN_GAP", 0
+    )
+    if problem is not None:
+        raise _DotRule(problem)
+    return {"strokes": strokes, "medians": medians}
+
+
+def open_ba(char: str, entry: dict, op: dict) -> dict:
+    """Return a new entry with the two dots leaning inward at op["start"]
+    replaced by the two strokes of 八 of BA_PAIRS[op["form"]], scaled by
+    op["scale"] and placed at op["at"] (stage 2-6 design sections 3 to 5);
+    the stroke count stays, every other stroke is kept as is and `entry` is
+    not changed. Checks, in order: start, form, scale, at, shape
+    (inward_pair_problem), range, gap; the reason's first word names the
+    check. A rule failure and every ValueError, IndexError, KeyError,
+    TypeError or ZeroDivisionError raised on the way become
+    FixError("bad_open_ba"); any other exception is an internal bug and
+    propagates."""
+    start = op.get("start") if isinstance(op, dict) else None
+    form = op.get("form") if isinstance(op, dict) else None
+    scale = op.get("scale") if isinstance(op, dict) else None
+    at = op.get("at") if isinstance(op, dict) else None
+    return _dot_op_result(
+        "bad_open_ba", char, start, lambda: _open_ba(entry, start, form, scale, at)
+    )
+
+
+# --- lower_part (stage 2-6) ---------------------------------------------------
+#
+# Where a 八 has too little room above the strokes under it (尊 遵 廉 兼), those
+# strokes are squeezed down a little first: strokes a..b (both ends included)
+# have every point (x, y) of their outline and median moved to
+# (x, B - (B - y) * S), B the largest y written in their paths and medians
+# before the move, so the bottom stays and the higher a point the further it
+# comes down. The table puts it just before the character's open_ba. The
+# formula is evaluated exactly as written in the stage 2-6 design (part 1 of
+# its plan document, section 4-2); numbers are rounded only when written.
+
+# The op's scale is from LOWER_MIN_SCALE to less than 1. The lowered strokes
+# must stay BA_MIN_GAP from every stroke that is not lowered.
+LOWER_MIN_SCALE: float = 0.85
+
+
+def _lower_end_problem(entry: object, a: int, b: object) -> str | None:
+    """The end rules: b is an int, not before a, a stroke, and a..b is not
+    every stroke (one stroke has to stay); the count rules only when the
+    strokes are a list (otherwise the shape rule fails)."""
+    if type(b) is not int:
+        return f"end {_si_repr(b)} is not an int"
+    if b < a:
+        return f"end {_si_repr(b)} is before start {a}"
+    strokes = entry.get("strokes") if isinstance(entry, dict) else None
+    if isinstance(strokes, list):
+        if b >= len(strokes):
+            return f"end {_si_repr(b)} is not one of the {len(strokes)} strokes"
+        if a == 0 and b == len(strokes) - 1:
+            return f"end {_si_repr(b)} with start 0 lowers every stroke"
+    return None
+
+
+def _lower_scale_problem(scale: object) -> str | None:
+    if type(scale) not in (int, float):
+        return f"scale {_si_repr(scale)} is not a number"
+    if not LOWER_MIN_SCALE <= scale < 1:  # NaN fails here
+        return f"scale {_si_repr(scale)} is not from LOWER_MIN_SCALE to less than 1"
+    return None
+
+
+def _path_numbers(path: str) -> list[float]:
+    """Every number written in `path`, in order, read as _move_template
+    reads them."""
+    return [float(tok) for tok in _SPLIT_TOKEN.findall(path) if not tok.isalpha()]
+
+
+def _lower_shape_problem(entry: object, a: int, b: int) -> str | None:
+    """The shape rules after the start, end and scale rules: a median per
+    stroke, and each lowered stroke's median 2 or more points of two finite
+    numbers and its path a string with an even count of numbers that
+    _dot_polyline can read. Never raises: malformed input gives a shape
+    reason."""
+    try:
+        strokes = entry["strokes"]
+        medians = entry["medians"]
+        if not isinstance(strokes, list) or not isinstance(medians, list):
+            return "shape needs strokes and medians that are lists"
+        if len(strokes) != len(medians):
+            return (
+                f"shape needs a median per stroke ({len(strokes)} strokes, "
+                f"{len(medians)} medians)"
+            )
+        for i in range(a, b + 1):
+            if not _chak_median_ok(medians[i]):
+                return f"shape needs stroke {i}'s {_CHAK_MEDIAN_RULE}"
+            path = strokes[i]
+            if not isinstance(path, str):
+                return f"shape needs stroke {i}'s path to be a string"
+            if len(_path_numbers(path)) % 2:
+                return f"shape needs stroke {i}'s path to have an even count of numbers"
+            try:
+                _dot_polyline(path)
+            except Exception as e:  # an unreadable outline is a shape failure
+                return f"shape cannot read stroke {i}'s path: {type(e).__name__}: {e}"
+    except Exception as e:  # malformed input must give a reason, not raise
+        return f"shape cannot read the entry: {type(e).__name__}: {e}"
+    return None
+
+
+def _lower_build(entry: dict, a: int, b: int, scale: float) -> list[tuple[str, list]]:
+    """The written path and median of strokes a..b with every point (x, y)
+    moved to (x, B - (B - y) * scale), B the largest y written in their paths
+    and medians (stage 2-6 design section 4-2), without the guard."""
+    ys: list = []
+    for i in range(a, b + 1):
+        ys += _path_numbers(entry["strokes"][i])[1::2]
+        ys += [point[1] for point in entry["medians"][i]]
+    bottom = max(ys)
+
+    def move(x: float, y: float) -> tuple:
+        return x, bottom - (bottom - y) * scale
+
+    return [
+        _move_template(entry["strokes"][i], entry["medians"][i], move)
+        for i in range(a, b + 1)
+    ]
+
+
+def _lower_guard_problem(strokes: list, medians: list, a: int, b: int) -> str | None:
+    """The guard on the lowered strokes a..b of `strokes` and `medians`.
+    First range: every number of each lowered stroke (path and median) is in
+    [0, 100]. Then gap, in the order of the lowered strokes: each is at least
+    BA_MIN_GAP from every stroke that is not lowered (before and after them)
+    and neither lies inside the other (_dot_clearance). The lowered strokes
+    are not measured against each other."""
+    lowered = range(a, b + 1)
+    for i in lowered:
+        if not _written_in_range(strokes[i], medians[i]):
+            return f"range of the lowered stroke {i} leaves [0, 100]"
+    kept = [j for j in range(len(strokes)) if j < a or j > b]
+    kept_paths = [strokes[j] for j in kept]
+    for i in lowered:
+        close = _dot_clearance(strokes[i], kept_paths, BA_MIN_GAP)
+        if close is not None:
+            n, gap = close
+            if gap is None:
+                return (
+                    f"gap from the lowered stroke {i} to stroke {kept[n]} is none: "
+                    "one is inside the other"
+                )
+            return (
+                f"gap from the lowered stroke {i} to stroke {kept[n]} is {gap!r} "
+                "(< BA_MIN_GAP)"
+            )
+    return None
+
+
+def _lower_part(entry: dict, a: object, b: object, scale: object) -> dict:
+    problem = (
+        _start_leaves_problem(entry, a, 1, "one")
+        or _lower_end_problem(entry, a, b)
+        or _lower_scale_problem(scale)
+        or _lower_shape_problem(entry, a, b)
+    )
+    if problem is not None:
+        raise _DotRule(problem)
+    written = _lower_build(entry, a, b, scale)
+    strokes = list(entry["strokes"])
+    medians = copy.deepcopy(entry["medians"])
+    strokes[a:b + 1] = [path for path, _ in written]
+    medians[a:b + 1] = [median for _, median in written]
+    problem = _lower_guard_problem(strokes, medians, a, b)
+    if problem is not None:
+        raise _DotRule(problem)
+    return {"strokes": strokes, "medians": medians}
+
+
+def lower_part(char: str, entry: dict, op: dict) -> dict:
+    """Return a new entry with strokes op["start"]..op["end"] (both ends
+    included) lowered: every point (x, y) of their outlines and medians
+    moved to (x, B - (B - y) * op["scale"]), B the largest y written in them
+    (stage 2-6 design sections 4-2 and 5); x and the bottom stay, the stroke
+    count stays, every other stroke is kept as is and `entry` is not changed.
+    Checks, in order: start, end, scale, shape, range, gap; the reason's
+    first word names the check. A rule failure and every ValueError,
+    IndexError, KeyError, TypeError or ZeroDivisionError raised on the way
+    become FixError("bad_lower_part"); any other exception is an internal
+    bug and propagates."""
+    start = op.get("start") if isinstance(op, dict) else None
+    end = op.get("end") if isinstance(op, dict) else None
+    scale = op.get("scale") if isinstance(op, dict) else None
+    return _dot_op_result(
+        "bad_lower_part", char, start, lambda: _lower_part(entry, start, end, scale)
+    )
+
+
 def apply_op(char: str, entry: dict, op: dict, position: int) -> dict:
     """Apply one op other than a leading use_source to `entry` (`position`
     is its index in the fix's ops, for the message). reorder, split_cao,
-    si_bottom, add_dot and two_dots; anything else is unsupported_op."""
+    si_bottom, add_dot, two_dots, open_ba and lower_part; anything else is
+    unsupported_op."""
     op_type = _op_type(op)
     if op_type == "reorder":
         return _reorder(char, entry, op)
@@ -2033,6 +2530,10 @@ def apply_op(char: str, entry: dict, op: dict, position: int) -> dict:
         return add_dot(char, entry, op)
     if op_type == "two_dots":
         return two_dots(char, entry, op)
+    if op_type == "open_ba":
+        return open_ba(char, entry, op)
+    if op_type == "lower_part":
+        return lower_part(char, entry, op)
     raise FixError(
         "unsupported_op", f"op {op_type!r} at position {position} is not supported"
     )
@@ -2077,11 +2578,12 @@ def apply_fixes(
     source entry hash (source_hash_mismatch), non-empty ops (empty_ops), the
     starts of the entry's si_bottom ops (ints, strictly ascending, at least 6
     apart; bad_si), then the ops in order (unsupported_op, bad_reorder,
-    bad_split, bad_si, bad_dot, bad_two_dots). `reorder`, `split_cao`,
-    `si_bottom`, `add_dot` and `two_dots` may come at any position; each
-    applies to the entry as left by the ops before it (the default lookup
-    entry, or use_source's). Every op but a leading use_source goes through
-    apply_op, and the start check is the one apply_ops makes.
+    bad_split, bad_si, bad_dot, bad_two_dots, bad_open_ba, bad_lower_part).
+    `reorder`, `split_cao`, `si_bottom`, `add_dot`, `two_dots`, `open_ba` and
+    `lower_part` may come at any position; each applies to the entry as left
+    by the ops before it (the default lookup entry, or use_source's). Every
+    op but a leading use_source goes through apply_op, and the start check
+    is the one apply_ops makes.
     """
     if override_indexes is None:
         override_indexes = {}

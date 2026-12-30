@@ -22,7 +22,9 @@ Default sources, used in this priority order, each pinned to a commit:
 | makemeahanzi | `graphics.txt` in https://github.com/skishore/makemeahanzi | `618dbab8a8ddefb958763c8b4afbaa741a4460de` |
 
 Sources named per character, used only for the characters whose entry in
-`tools/hanja_stroke_fixes.json` names them (never in the default lookup):
+`tools/hanja_stroke_fixes.json` names them (never in the default lookup). The
+one exception is 閱 of animcjk-zhhant: its two strokes of 八 are also the shape
+that the `open_ba` op below puts into other characters:
 
 | Name | File | Commit |
 |---|---|---|
@@ -69,6 +71,21 @@ The sha256 of each upstream file is pinned in `tools/generate_hanja_strokes.py`
     start of the bent stroke under them and scaled by `scale` (from 0.5 to 1).
     Every other stroke is kept as it is; each stroke after the old dot moves
     one place later, so the entry has one stroke more.
+  - `open_ba`: replace the two dots that lean towards each other (丷) at
+    strokes `start` and `start + 1` with the two strokes of 八 (left stroke,
+    then right stroke), so that they open outwards as in the Korean exam
+    form. The outlines and medians of the two strokes are those of the
+    character named by `form` (閱 in the pinned AnimCJK Traditional Chinese
+    file, 勝, 半 or 平 in the pinned AnimCJK Korean file), scaled by `scale`
+    (from 0.5 to 1.5) and moved so that the left stroke starts at the point
+    `at`. Every other stroke is kept as it is, and the entry keeps its
+    stroke count.
+  - `lower_part`: make room for an `open_ba` right after it by lowering
+    strokes `start` to `end` (both included): every point (x, y) of their
+    outlines and medians becomes (x, B - (B - y) * `scale`), B the largest y
+    of those strokes, so that their bottom stays and their height becomes
+    `scale` times as tall (from 0.85 to less than 1). Every other stroke is
+    kept as it is.
 - `data/CHANGES.md`: how and when the data was changed from its upstream form,
   placed beside the modified files.
 - `ARPHICPL.TXT`: the Arphic Public License text, as shipped with AnimCJK at

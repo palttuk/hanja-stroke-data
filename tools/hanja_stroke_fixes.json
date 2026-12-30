@@ -21,12 +21,86 @@
       ]
     },
     {
+      "char": "伴",
+      "source": "animcjk-ja",
+      "source_sha256": "8e3f68fdf8ae7deed6f3f152aaf196fe23494c11105d3741a7d6a3e8a7d6b832",
+      "ops": [
+        {
+          "type": "open_ba",
+          "start": 2,
+          "form": "半",
+          "scale": 1.0,
+          "at": [
+            41.2,
+            20.3
+          ]
+        }
+      ]
+    },
+    {
       "char": "免",
       "source": "animcjk-zhhant",
       "source_sha256": "2412f7f530deee5a8645550cb3d15c7d0840dd017ab62f51635bb1e727dc8f78",
       "ops": [
         {
           "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "兼",
+      "source": "animcjk-ja",
+      "source_sha256": "cfbbb2ff459a831b233d3a30edf28f8e2cf5bd5893a432413b972c5f0902ca37",
+      "ops": [
+        {
+          "type": "lower_part",
+          "start": 2,
+          "end": 9,
+          "scale": 0.96
+        },
+        {
+          "type": "open_ba",
+          "start": 0,
+          "form": "閱",
+          "scale": 1.3,
+          "at": [
+            44.0,
+            2.8
+          ]
+        }
+      ]
+    },
+    {
+      "char": "判",
+      "source": "animcjk-ja",
+      "source_sha256": "0511d0ce32847ef7e3ef2f0ad024fb3e4df057632fa0529912f8fe40ab0334e9",
+      "ops": [
+        {
+          "type": "open_ba",
+          "start": 0,
+          "form": "半",
+          "scale": 1.0,
+          "at": [
+            15.6,
+            16.0
+          ]
+        }
+      ]
+    },
+    {
+      "char": "券",
+      "source": "animcjk-ja",
+      "source_sha256": "dc497cea3a3616738cce2cd2aa2cdca42c264ef8e2001eda652b7470deaf9be2",
+      "ops": [
+        {
+          "type": "open_ba",
+          "start": 0,
+          "form": "勝",
+          "scale": 1.0,
+          "at": [
+            37.7,
+            12.0
+          ]
         }
       ]
     },
@@ -188,6 +262,23 @@
       ]
     },
     {
+      "char": "嫌",
+      "source": "animcjk-ja",
+      "source_sha256": "f9e11d8e3e257470855f56ad385791fb647438c66769480bc87eac41c3d5b500",
+      "ops": [
+        {
+          "type": "open_ba",
+          "start": 3,
+          "form": "閱",
+          "scale": 1.3,
+          "at": [
+            51.6,
+            4.5
+          ]
+        }
+      ]
+    },
+    {
       "char": "孤",
       "source": "animcjk-zhhant",
       "source_sha256": "20099f44b09f451052efba34fc1bbc0fffc7907bef87786af5b85e7a55873606",
@@ -205,6 +296,29 @@
         {
           "type": "split_cao",
           "start": 3
+        }
+      ]
+    },
+    {
+      "char": "尊",
+      "source": "animcjk-ja",
+      "source_sha256": "65baa3fd4b6c381f3ce9e5d27b177d9348a893ea3fa21e3668b46e10409dfbcf",
+      "ops": [
+        {
+          "type": "lower_part",
+          "start": 2,
+          "end": 11,
+          "scale": 0.92
+        },
+        {
+          "type": "open_ba",
+          "start": 0,
+          "form": "閱",
+          "scale": 1.3,
+          "at": [
+            45.4,
+            2.8
+          ]
         }
       ]
     },
@@ -244,12 +358,86 @@
       ]
     },
     {
+      "char": "幣",
+      "source": "animcjk-ja",
+      "source_sha256": "78fff488ee4b44d6c1584a2cbfad3fcfe3d073617fd50cb56a4a5ed3e006ea4b",
+      "ops": [
+        {
+          "type": "open_ba",
+          "start": 1,
+          "form": "勝",
+          "scale": 1.0,
+          "at": [
+            23.4,
+            11.6
+          ]
+        }
+      ]
+    },
+    {
+      "char": "廉",
+      "source": "animcjk-ja",
+      "source_sha256": "8d8b3ec062522d7c58a16a116e3b3031858de2bcc021cec272a0d296c5b90547",
+      "ops": [
+        {
+          "type": "lower_part",
+          "start": 5,
+          "end": 12,
+          "scale": 0.94
+        },
+        {
+          "type": "open_ba",
+          "start": 3,
+          "form": "閱",
+          "scale": 0.8,
+          "at": [
+            50.1,
+            24.0
+          ]
+        }
+      ]
+    },
+    {
+      "char": "弊",
+      "source": "animcjk-ja",
+      "source_sha256": "8d698fba4534297915b913d97409fd50cba73e64ee4b59bbd0b0cb820e13583c",
+      "ops": [
+        {
+          "type": "open_ba",
+          "start": 1,
+          "form": "勝",
+          "scale": 1.0,
+          "at": [
+            26.7,
+            12.6
+          ]
+        }
+      ]
+    },
+    {
       "char": "念",
       "source": "animcjk-ja-2026-12",
       "source_sha256": "f4f433b84a1b802ce93dc51d30a549888f399f8c47bbcd2bf18336bdb1e40978",
       "ops": [
         {
           "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "悅",
+      "source": "makemeahanzi",
+      "source_sha256": "ab52a3f14200703fc52ef5b347ffb23ced24bba04df003072eb293a3e461312e",
+      "ops": [
+        {
+          "type": "open_ba",
+          "start": 3,
+          "form": "閱",
+          "scale": 1.3,
+          "at": [
+            53.4,
+            9.1
+          ]
         }
       ]
     },
@@ -296,6 +484,23 @@
       "ops": [
         {
           "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "拳",
+      "source": "animcjk-ja",
+      "source_sha256": "06ef4c1cba41a4c64e33aac56f356b16fcebbc135733faa542021ff4ecd07941",
+      "ops": [
+        {
+          "type": "open_ba",
+          "start": 0,
+          "form": "勝",
+          "scale": 1.0,
+          "at": [
+            36.4,
+            8.2
+          ]
         }
       ]
     },
@@ -418,6 +623,23 @@
       ]
     },
     {
+      "char": "猶",
+      "source": "animcjk-ja",
+      "source_sha256": "38bae3e5e8f428d0eb3b4211e66050d2907650dee961a8c6b4c7f61de68d2bba",
+      "ops": [
+        {
+          "type": "open_ba",
+          "start": 3,
+          "form": "閱",
+          "scale": 1.3,
+          "at": [
+            57.8,
+            5.6
+          ]
+        }
+      ]
+    },
+    {
       "char": "獲",
       "source": "animcjk-ja",
       "source_sha256": "fb01e1e07d08b43b04ac12631d3c7283ecb52b636405fcff0c8fb0ef36ea966a",
@@ -425,6 +647,23 @@
         {
           "type": "split_cao",
           "start": 3
+        }
+      ]
+    },
+    {
+      "char": "益",
+      "source": "animcjk-ja",
+      "source_sha256": "70bc11335df502b54fd08f25e7a9bfd5bc257a07b9c5f25677cd96d81b5ddfec",
+      "ops": [
+        {
+          "type": "open_ba",
+          "start": 0,
+          "form": "閱",
+          "scale": 1.3,
+          "at": [
+            41.7,
+            6.2
+          ]
         }
       ]
     },
@@ -961,6 +1200,23 @@
           "type": "add_dot",
           "start": 0,
           "dot": "堵"
+        }
+      ]
+    },
+    {
+      "char": "脫",
+      "source": "makemeahanzi",
+      "source_sha256": "1b90034abd26d3496d63e4671967989a6e34802e72b58d10632a2fe1400d2ede",
+      "ops": [
+        {
+          "type": "open_ba",
+          "start": 4,
+          "form": "閱",
+          "scale": 1.3,
+          "at": [
+            55.1,
+            8.5
+          ]
         }
       ]
     },
@@ -1541,6 +1797,23 @@
       ]
     },
     {
+      "char": "評",
+      "source": "animcjk-ja",
+      "source_sha256": "e6014429d3310e8177aab71b1adcae993bb7e1979a3441b5935f90fa404f1d02",
+      "ops": [
+        {
+          "type": "open_ba",
+          "start": 8,
+          "form": "平",
+          "scale": 1.0,
+          "at": [
+            49.9,
+            23.8
+          ]
+        }
+      ]
+    },
+    {
       "char": "誤",
       "source": "animcjk-zhhant",
       "source_sha256": "36a7ea841d7d310276a3250845b4dcb7aab4eae17ea265fc5a041a9e39e85d2a",
@@ -1570,6 +1843,23 @@
         {
           "type": "split_cao",
           "start": 7
+        }
+      ]
+    },
+    {
+      "char": "謙",
+      "source": "animcjk-ja",
+      "source_sha256": "a4ad5f34c4c3dc7c3ee64570bec636ac29ca634b61fb64ea9afad7496d68bbd5",
+      "ops": [
+        {
+          "type": "open_ba",
+          "start": 7,
+          "form": "閱",
+          "scale": 1.3,
+          "at": [
+            54.9,
+            2.8
+          ]
         }
       ]
     },
@@ -1733,6 +2023,16 @@
           "type": "two_dots",
           "start": 6,
           "scale": 1.0
+        },
+        {
+          "type": "open_ba",
+          "start": 0,
+          "form": "閱",
+          "scale": 1.3,
+          "at": [
+            54.3,
+            9.2
+          ]
         }
       ]
     },
@@ -1877,6 +2177,16 @@
           "type": "two_dots",
           "start": 9,
           "scale": 1.0
+        },
+        {
+          "type": "open_ba",
+          "start": 0,
+          "form": "閱",
+          "scale": 1.3,
+          "at": [
+            50.5,
+            4.5
+          ]
         }
       ]
     },
@@ -1961,6 +2271,22 @@
           "type": "two_dots",
           "start": 12,
           "scale": 1.0
+        },
+        {
+          "type": "lower_part",
+          "start": 2,
+          "end": 11,
+          "scale": 0.94
+        },
+        {
+          "type": "open_ba",
+          "start": 0,
+          "form": "閱",
+          "scale": 1.3,
+          "at": [
+            54.1,
+            2.8
+          ]
         }
       ]
     },
@@ -2013,6 +2339,23 @@
       ]
     },
     {
+      "char": "銳",
+      "source": "makemeahanzi",
+      "source_sha256": "c3353d36d2f1988504c6490d72429e5392ad359fe92266f8b123c008f7bd6321",
+      "ops": [
+        {
+          "type": "open_ba",
+          "start": 8,
+          "form": "閱",
+          "scale": 1.3,
+          "at": [
+            54.4,
+            15.2
+          ]
+        }
+      ]
+    },
+    {
       "char": "鑑",
       "source": "animcjk-zhhant",
       "source_sha256": "1955f4d135f2c97f4715101c18393eb7663e41852b198d3e59b01e2c1f3d3199",
@@ -2043,6 +2386,23 @@
       ]
     },
     {
+      "char": "隊",
+      "source": "animcjk-ja",
+      "source_sha256": "f0ba967cc846b93e5c5a1d912a60e91a8e8171547647ecad3bd66f46c4f11c90",
+      "ops": [
+        {
+          "type": "open_ba",
+          "start": 3,
+          "form": "閱",
+          "scale": 1.3,
+          "at": [
+            51.5,
+            6.8
+          ]
+        }
+      ]
+    },
+    {
       "char": "難",
       "source": "animcjk-ja",
       "source_sha256": "f210e75708ad428c86a8af5bba62f752536de5d0f77649116ffeb50b707f100a",
@@ -2050,6 +2410,23 @@
         {
           "type": "split_cao",
           "start": 0
+        }
+      ]
+    },
+    {
+      "char": "騰",
+      "source": "animcjk-ja",
+      "source_sha256": "8f1d30ca287e3b5d5783a096696e78aa1da54ca9b0c3973a405133ee428c0d4b",
+      "ops": [
+        {
+          "type": "open_ba",
+          "start": 4,
+          "form": "勝",
+          "scale": 1.0,
+          "at": [
+            46.9,
+            9.2
+          ]
         }
       ]
     },
