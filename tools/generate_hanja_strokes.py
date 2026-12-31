@@ -74,7 +74,7 @@ character the default lookup did not find. Ops:
   open_ba     {"type": "open_ba", "start": k, "form": F, "scale": S,
               "at": [x, y]}: strokes k, k+1 must be two dots leaning inward
               (丷; see inward_pair_problem). They are replaced by the two
-              strokes of 八 of template BA_PAIRS[F] (閱, 勝, 半 or 平), moved
+              strokes of 八 of template BA_PAIRS[F] (閱, 勝, 半, 平 or 增), moved
               so that the first point of the template's left median lands on
               (x, y) (each an int or float in [0, 100]) and scaled by S about
               it (BA_MIN_SCALE <= S <= BA_MAX_SCALE, int or float); the stroke
@@ -88,9 +88,22 @@ character the default lookup did not find. Ops:
               in them, so their bottom stays and the rest comes down
               (LOWER_MIN_SCALE <= S < 1, int or float); the stroke count
               stays. A start, end, scale, shape, range or outline-gap
-              (BA_MIN_GAP from every stroke not lowered, or one outline
-              inside another) failure is bad_lower_part. May come at any
+              (BA_MIN_GAP from every stroke not lowered, unless the pair was
+              already closer than BA_MIN_GAP before the move and the move
+              took it farther apart; or one outline inside another, for
+              every pair) failure is bad_lower_part. May come at any
               position (the table puts it before the character's open_ba).
+  bar_dots    {"type": "bar_dots", "start": h, "scale": S, "at": [x, y]}:
+              stroke h must be a bar across the short vertical h-1 (the 十
+              in 曾's box; see crossed_bar_problem). It is replaced by the
+              two dots of 增 (BAR_DOTS), left then right, moved so that the
+              first point of the left dot's median lands on (x, y) (each an
+              int or float in [0, 100]) and scaled by S about it
+              (BA_MIN_SCALE <= S <= BA_MAX_SCALE, int or float); the strokes
+              after it shift back by one (one stroke more). A start, scale,
+              at, shape, range or outline-gap (BA_MIN_GAP, or one outline
+              inside another) failure is bad_bar_dots. May come at any
+              position (the table puts it after the character's open_ba).
 
 Usage:
   python3 tools/scripts/generate_hanja_strokes.py            # write strokes_*.json
@@ -435,7 +448,7 @@ class FixError(Exception):
     `reason` is one of: missing_char, unknown_source, use_source_default,
     source_mismatch, override_missing_char, source_hash_mismatch, empty_ops,
     unsupported_op, bad_reorder, bad_split, bad_si, bad_dot, bad_two_dots,
-    bad_open_ba, bad_lower_part.
+    bad_open_ba, bad_lower_part, bad_bar_dots.
     """
 
     def __init__(self, reason: str, message: str) -> None:
@@ -1497,8 +1510,8 @@ ZHE_DOTS: dict[str, ZheDot] = {
 
 
 class _DotRule(Exception):
-    """A rule that a dot op (add_dot, two_dots, open_ba) or lower_part
-    cannot meet; the text is the reason."""
+    """A rule that a dot op (add_dot, two_dots, open_ba, bar_dots) or
+    lower_part cannot meet; the text is the reason."""
 
 
 def _dot_delta(median: list) -> tuple:
@@ -1882,9 +1895,9 @@ def _chak_small(median: list) -> bool:
 def _start_leaves_problem(
     entry: object, k: object, count: int, count_word: str
 ) -> str | None:
-    """The start rules of two_dots, open_ba and lower_part: k is an int, not
-    negative, and leaves `count` strokes (`count_word` in the reason) when
-    the strokes are a list (otherwise the shape rule fails)."""
+    """The start rules of two_dots, open_ba, lower_part and bar_dots: k is an
+    int, not negative, and leaves `count` strokes (`count_word` in the
+    reason) when the strokes are a list (otherwise the shape rule fails)."""
     if type(k) is not int:
         return f"start {_si_repr(k)} is not an int"
     if k < 0:
@@ -2120,8 +2133,10 @@ class BaPair(NamedTuple):
 # The two strokes of 八 (stroke numbers from 0 in brackets) after
 # _convert_entry, the same as shipped: 閱 (8, 9) of the pinned AnimCJK ZhHant
 # (graphicsZhHant.txt, sha256 0ef2ff93d3b9...), 勝 (4, 5), 半 (0, 1) and 平
-# (1, 2) of the pinned AnimCJK Ko (graphicsKo.txt, sha256 7e703f34df54...).
-# The template point moved to the op's `at` is left.median[0].
+# (1, 2) of the pinned AnimCJK Ko (graphicsKo.txt, sha256 7e703f34df54...),
+# and 增 (3, 4) of the pinned AnimCJK Ja (graphicsJa.txt, sha256
+# 2bcd1c6d186e...; stage 2-7). The template point moved to the op's `at` is
+# left.median[0].
 BA_PAIRS: dict[str, BaPair] = {
     "閱": BaPair(
         left=ChakDot(
@@ -2212,6 +2227,29 @@ BA_PAIRS: dict[str, BaPair] = {
             median=((61.91, 21.29), (70.7, 29.1), (73.14, 34.96)),
         ),
     ),
+    "增": BaPair(
+        left=ChakDot(
+            path=(
+                "M 48.83 9.57 C 48.83 14.94 43.85 19.43 36.52 26.56 C 36.04 "
+                "26.95 36.91 27.64 37.7 27.34 C 45.02 23.34 50.29 19.14 54.79 "
+                "15.23 C 57.32 13.09 58.4 12.01 57.42 10.84 C 55.96 9.08 53.52 "
+                "7.32 51.95 6.84 C 49.8 6.15 48.73 6.84 48.83 9.57 Z"
+            ),
+            median=((49.9, 7.32), (52.73, 12.7), (37.4, 26.56)),
+        ),
+        right=ChakDot(
+            path=(
+                "M 61.72 6.15 C 60.35 5.96 59.86 6.64 60.64 7.13 C 61.43 7.62 "
+                "62.11 8.01 62.89 8.59 C 66.7 11.23 69.82 14.06 72.85 17.87 C "
+                "73.73 18.95 74.51 20.41 75.78 21.48 C 77.34 22.85 79.88 22.75 "
+                "81.84 22.56 C 83.69 22.36 85.64 22.17 87.4 21.29 C 89.36 20.12 "
+                "87.11 19.04 85.84 18.65 C 80.66 16.7 77.44 15.04 73.83 12.4 C "
+                "70.7 9.96 67.48 7.32 63.77 6.45 C 62.89 6.25 62.3 6.15 61.72 "
+                "6.15 Z"
+            ),
+            median=((60.84, 6.54), (77.83, 18.85), (87.6, 20.61)),
+        ),
+    ),
 }
 _BA_SIDE_NAMES = ("left", "right")
 
@@ -2279,6 +2317,11 @@ def _ba_op_problem(form: object, scale: object, at: object) -> str | None:
     """The form, scale and at rules of the op, in that order."""
     if not isinstance(form, str) or form not in BA_PAIRS:
         return f"form {_si_repr(form)} is not one of {' '.join(BA_PAIRS)}"
+    return _ba_scale_at_problem(scale, at)
+
+
+def _ba_scale_at_problem(scale: object, at: object) -> str | None:
+    """The scale and at rules of open_ba and bar_dots, in that order."""
     if type(scale) not in (int, float):
         return f"scale {_si_repr(scale)} is not a number"
     if not BA_MIN_SCALE <= scale <= BA_MAX_SCALE:  # NaN fails here
@@ -2296,7 +2339,13 @@ def _ba_build(form: str, scale: float, at: list) -> list[tuple[str, list]]:
     (x, y) of BA_PAIRS[form] moved to (at.x + (x - X) * scale,
     at.y + (y - Y) * scale), (X, Y) the template's left median's first point
     (stage 2-6 design section 4), without the guard."""
-    pair = BA_PAIRS[form]
+    return _pair_build(BA_PAIRS[form], scale, at)
+
+
+def _pair_build(pair: BaPair, scale: float, at: list) -> list[tuple[str, list]]:
+    """The written path and median of the two strokes of `pair`, every point
+    (x, y) moved to (at.x + (x - X) * scale, at.y + (y - Y) * scale), (X, Y)
+    the first point of the left stroke's median; open_ba and bar_dots."""
     base_x, base_y = pair.left.median[0]
     at_x, at_y = at
 
@@ -2359,7 +2408,9 @@ def open_ba(char: str, entry: dict, op: dict) -> dict:
 # its plan document, section 4-2); numbers are rounded only when written.
 
 # The op's scale is from LOWER_MIN_SCALE to less than 1. The lowered strokes
-# must stay BA_MIN_GAP from every stroke that is not lowered.
+# must stay BA_MIN_GAP from every stroke that is not lowered, unless the two
+# were already closer than that before the move and the move took them
+# farther apart (stage 2-7: 層's stroke 5 touches its stroke 2 in the source).
 LOWER_MIN_SCALE: float = 0.85
 
 
@@ -2446,32 +2497,49 @@ def _lower_build(entry: dict, a: int, b: int, scale: float) -> list[tuple[str, l
     ]
 
 
-def _lower_guard_problem(strokes: list, medians: list, a: int, b: int) -> str | None:
-    """The guard on the lowered strokes a..b of `strokes` and `medians`.
-    First range: every number of each lowered stroke (path and median) is in
-    [0, 100]. Then gap, in the order of the lowered strokes: each is at least
-    BA_MIN_GAP from every stroke that is not lowered (before and after them)
-    and neither lies inside the other (_dot_clearance). The lowered strokes
-    are not measured against each other."""
+def _lower_guard_problem(
+    strokes: list, medians: list, a: int, b: int, before: list
+) -> str | None:
+    """The guard on the lowered strokes a..b of `strokes` and `medians`
+    (`before`: the strokes before the move). First range: every number of
+    each lowered stroke (path and median) is in [0, 100]. Then gap, pair by
+    pair in the order of the lowered strokes and, for each, of the strokes
+    not lowered (before and after them): the gap (read with _dot_polyline,
+    as _dot_clearance reads it), then cover (neither lies inside the other,
+    as in _dot_clearance). A gap under BA_MIN_GAP passes only when the two
+    strokes were already closer than BA_MIN_GAP before the move and the move
+    took them farther apart (stage 2-7 design section 4-2; the gaps are
+    compared as measured, not rounded); cover is still seen for that pair,
+    and the pairs after it are seen too. The lowered strokes are not
+    measured against each other."""
     lowered = range(a, b + 1)
     for i in lowered:
         if not _written_in_range(strokes[i], medians[i]):
             return f"range of the lowered stroke {i} leaves [0, 100]"
     kept = [j for j in range(len(strokes)) if j < a or j > b]
-    kept_paths = [strokes[j] for j in kept]
+    kept_lines: dict = {}
     for i in lowered:
-        close = _dot_clearance(strokes[i], kept_paths, BA_MIN_GAP)
-        if close is not None:
-            n, gap = close
-            if gap is None:
+        line = _dot_polyline(strokes[i])
+        before_line = None
+        for j in kept:
+            if j not in kept_lines:
+                kept_lines[j] = _dot_polyline(strokes[j])
+            other = kept_lines[j]
+            gap = outline_distance(line, other)
+            if gap < BA_MIN_GAP:
+                if before_line is None:
+                    before_line = _dot_polyline(before[i])
+                was = outline_distance(before_line, other)
+                if not (was < BA_MIN_GAP and gap > was):
+                    return (
+                        f"gap from the lowered stroke {i} to stroke {j} is {gap!r} "
+                        "(< BA_MIN_GAP)"
+                    )
+            if _inside_outline(line[0], other) or _inside_outline(other[0], line):
                 return (
-                    f"gap from the lowered stroke {i} to stroke {kept[n]} is none: "
+                    f"gap from the lowered stroke {i} to stroke {j} is none: "
                     "one is inside the other"
                 )
-            return (
-                f"gap from the lowered stroke {i} to stroke {kept[n]} is {gap!r} "
-                "(< BA_MIN_GAP)"
-            )
     return None
 
 
@@ -2489,7 +2557,7 @@ def _lower_part(entry: dict, a: object, b: object, scale: object) -> dict:
     medians = copy.deepcopy(entry["medians"])
     strokes[a:b + 1] = [path for path, _ in written]
     medians[a:b + 1] = [median for _, median in written]
-    problem = _lower_guard_problem(strokes, medians, a, b)
+    problem = _lower_guard_problem(strokes, medians, a, b, entry["strokes"])
     if problem is not None:
         raise _DotRule(problem)
     return {"strokes": strokes, "medians": medians}
@@ -2514,11 +2582,179 @@ def lower_part(char: str, entry: dict, op: dict) -> dict:
     )
 
 
+# --- bar_dots (stage 2-7) -----------------------------------------------------
+#
+# Where 曾 is drawn with a 十 in its box (層 僧 憎 贈), the bar across the
+# short vertical (stroke h; stroke h-1 is the vertical) is replaced by the
+# two dots of 增 (BAR_DOTS): the left dot, then the right dot, so the strokes
+# after it shift back by one. The dots are moved so that the first point of
+# the left dot's median lands on the op's `at` and scaled by the op's scale
+# about it: the move, the scale and `at` rules and the guard are open_ba's.
+# There is one template, so the op has no form. Formulas are evaluated
+# exactly as written in the stage 2-7 design (part 1 of its plan document,
+# sections 3 to 5); numbers are rounded only when written.
+
+# Shape rule (v the median of stroke h-1, b of stroke h; dx, dy are last point
+# minus first): v goes down a little, |dx| < BAR_STEM_DX and BAR_STEM_DY_MIN <
+# dy < BAR_STEM_DY_MAX; b goes right, BAR_DX_MIN < dx < BAR_DX_MAX and
+# |dy| < BAR_DY; and they cross: every x of v is between b's first and last
+# x, every y of b between v's first and last y.
+BAR_STEM_DX: float = 5
+BAR_STEM_DY_MIN: float = 10
+BAR_STEM_DY_MAX: float = 25
+BAR_DX_MIN: float = 15
+BAR_DX_MAX: float = 30
+BAR_DY: float = 5
+
+# The two dots in the box of 增 (8, 9; stroke numbers from 0) of the pinned
+# AnimCJK Ja (graphicsJa.txt, sha256 2bcd1c6d186e...) after _convert_entry,
+# the same as shipped. The template point moved to the op's `at` is
+# left.median[0].
+BAR_DOTS: BaPair = BaPair(
+    left=ChakDot(
+        path=(
+            "M 49.12 38.77 C 51.66 42.58 52.93 44.82 54.3 45.02 C 54.79 45.02 "
+            "55.66 44.73 56.05 43.75 C 56.25 43.07 56.05 42.09 55.57 41.02 C "
+            "54.49 38.96 52.64 37.5 49.61 36.72 C 49.02 36.52 48.83 36.72 48.73 "
+            "37.4 C 48.63 37.79 48.73 38.18 49.12 38.77 Z"
+        ),
+        median=((49.22, 37.4), (55.27, 44.14)),
+    ),
+    right=ChakDot(
+        path=(
+            "M 69.24 35.45 C 68.26 37.21 66.99 39.45 64.94 42.29 C 64.55 42.58 "
+            "64.45 43.16 64.94 43.46 C 65.23 43.55 65.72 43.36 66.11 43.16 C "
+            "70.41 40.14 72.85 37.89 75.0 37.01 C 75.88 36.52 76.27 36.33 76.07 "
+            "35.74 C 75.78 34.86 75.0 33.98 74.02 33.11 C 72.85 32.13 71.88 "
+            "31.54 70.7 31.54 C 69.92 31.54 69.53 32.03 69.73 33.11 C 69.73 "
+            "33.59 69.73 34.47 69.24 35.45 Z"
+        ),
+        median=((70.7, 31.84), (72.56, 35.74), (65.33, 42.58)),
+    ),
+)
+
+
+def _bar_start_problem(entry: object, h: object) -> str | None:
+    """The start rules: h is an int, 1 or more (stroke h-1 is the vertical),
+    and leaves one stroke, the bar (when the strokes are a list; otherwise
+    the shape rule fails)."""
+    problem = _start_leaves_problem(entry, h, 1, "one")
+    if problem is None and h < 1:
+        return f"start {_si_repr(h)} leaves no vertical before it"
+    return problem
+
+
+def _bar_shape_problem(entry: dict, h: int) -> str | None:
+    """The shape rules after the start rules, in the design's order."""
+    strokes = entry["strokes"]
+    medians = entry["medians"]
+    if not isinstance(strokes, list) or not isinstance(medians, list):
+        return "shape needs strokes and medians that are lists"
+    if len(strokes) != len(medians):
+        return (
+            f"shape needs a median per stroke ({len(strokes)} strokes, "
+            f"{len(medians)} medians)"
+        )
+    for i in (h - 1, h):
+        if not _chak_median_ok(medians[i]):
+            return f"shape needs stroke {i}'s {_CHAK_MEDIAN_RULE}"
+    v, b = medians[h - 1], medians[h]
+    v_dx, v_dy = _dot_delta(v)
+    b_dx, b_dy = _dot_delta(b)
+    if not abs(v_dx) < BAR_STEM_DX:
+        return (
+            f"shape needs the vertical stroke {h - 1} to go left or right less "
+            "than BAR_STEM_DX"
+        )
+    if not BAR_STEM_DY_MIN < v_dy:
+        return (
+            f"shape needs the vertical stroke {h - 1} to go down more than "
+            "BAR_STEM_DY_MIN"
+        )
+    if not v_dy < BAR_STEM_DY_MAX:
+        return (
+            f"shape needs the vertical stroke {h - 1} to go down less than "
+            "BAR_STEM_DY_MAX"
+        )
+    if not BAR_DX_MIN < b_dx:
+        return f"shape needs the bar {h} to go right more than BAR_DX_MIN"
+    if not b_dx < BAR_DX_MAX:
+        return f"shape needs the bar {h} to go right less than BAR_DX_MAX"
+    if not abs(b_dy) < BAR_DY:
+        return f"shape needs the bar {h} to go up or down less than BAR_DY"
+    if not all(b[0][0] < p[0] < b[-1][0] for p in v):
+        return "shape needs the vertical stroke between the ends of the bar"
+    if not all(v[0][1] < p[1] < v[-1][1] for p in b):
+        return "shape needs the bar between the ends of the vertical stroke"
+    return None
+
+
+def crossed_bar_problem(entry: dict, h: object) -> str | None:
+    """Why stroke h of `entry` is not a bar across the short vertical h-1
+    (stage 2-7 design section 3), or None when it is. The reason's first
+    word is "start" or "shape". Never raises: malformed input gives a shape
+    reason. The rule only checks the place: a 十 that is right as it is (胃,
+    異, 留) passes too, so the op table, not the rule, picks the characters;
+    a dot does not pass, so bar_dots cannot be applied twice."""
+    try:
+        return _bar_start_problem(entry, h) or _bar_shape_problem(entry, h)
+    except Exception as e:  # malformed input must give a reason, not raise
+        return f"shape cannot read the entry: {type(e).__name__}: {e}"
+
+
+def _bar_build(scale: float, at: list) -> list[tuple[str, list]]:
+    """The written path and median of the left and right dot: every point
+    (x, y) of BAR_DOTS moved to (at.x + (x - X) * scale,
+    at.y + (y - Y) * scale), (X, Y) the left dot's median's first point
+    (stage 2-7 design section 4-1), without the guard."""
+    return _pair_build(BAR_DOTS, scale, at)
+
+
+def _bar_dots(entry: dict, h: object, scale: object, at: object) -> dict:
+    problem = (
+        _bar_start_problem(entry, h)
+        or _ba_scale_at_problem(scale, at)
+        or crossed_bar_problem(entry, h)
+    )
+    if problem is not None:
+        raise _DotRule(problem)
+    written = _bar_build(scale, at)
+    strokes = list(entry["strokes"])
+    medians = copy.deepcopy(entry["medians"])
+    strokes[h:h + 1] = [path for path, _ in written]
+    medians[h:h + 1] = [median for _, median in written]
+    problem = _written_strokes_problem(
+        strokes, h, written, _BA_SIDE_NAMES, "dot", BA_MIN_GAP, "BA_MIN_GAP", 1
+    )
+    if problem is not None:
+        raise _DotRule(problem)
+    return {"strokes": strokes, "medians": medians}
+
+
+def bar_dots(char: str, entry: dict, op: dict) -> dict:
+    """Return a new entry with the bar at op["start"] (across the short
+    vertical before it) replaced by the two dots of 增 (BAR_DOTS), scaled by
+    op["scale"] and placed at op["at"] (stage 2-7 design sections 3 to 5);
+    the strokes after it shift back by one, every other stroke is kept as is
+    and `entry` is not changed. Checks, in order: start, scale, at, shape
+    (crossed_bar_problem), range, gap; the reason's first word names the
+    check, and a stroke in a gap reason is numbered as in `entry`. A rule
+    failure and every ValueError, IndexError, KeyError, TypeError or
+    ZeroDivisionError raised on the way become FixError("bad_bar_dots"); any
+    other exception is an internal bug and propagates."""
+    start = op.get("start") if isinstance(op, dict) else None
+    scale = op.get("scale") if isinstance(op, dict) else None
+    at = op.get("at") if isinstance(op, dict) else None
+    return _dot_op_result(
+        "bad_bar_dots", char, start, lambda: _bar_dots(entry, start, scale, at)
+    )
+
+
 def apply_op(char: str, entry: dict, op: dict, position: int) -> dict:
     """Apply one op other than a leading use_source to `entry` (`position`
     is its index in the fix's ops, for the message). reorder, split_cao,
-    si_bottom, add_dot, two_dots, open_ba and lower_part; anything else is
-    unsupported_op."""
+    si_bottom, add_dot, two_dots, open_ba, lower_part and bar_dots; anything
+    else is unsupported_op."""
     op_type = _op_type(op)
     if op_type == "reorder":
         return _reorder(char, entry, op)
@@ -2534,6 +2770,8 @@ def apply_op(char: str, entry: dict, op: dict, position: int) -> dict:
         return open_ba(char, entry, op)
     if op_type == "lower_part":
         return lower_part(char, entry, op)
+    if op_type == "bar_dots":
+        return bar_dots(char, entry, op)
     raise FixError(
         "unsupported_op", f"op {op_type!r} at position {position} is not supported"
     )
@@ -2578,12 +2816,13 @@ def apply_fixes(
     source entry hash (source_hash_mismatch), non-empty ops (empty_ops), the
     starts of the entry's si_bottom ops (ints, strictly ascending, at least 6
     apart; bad_si), then the ops in order (unsupported_op, bad_reorder,
-    bad_split, bad_si, bad_dot, bad_two_dots, bad_open_ba, bad_lower_part).
-    `reorder`, `split_cao`, `si_bottom`, `add_dot`, `two_dots`, `open_ba` and
-    `lower_part` may come at any position; each applies to the entry as left
-    by the ops before it (the default lookup entry, or use_source's). Every
-    op but a leading use_source goes through apply_op, and the start check
-    is the one apply_ops makes.
+    bad_split, bad_si, bad_dot, bad_two_dots, bad_open_ba, bad_lower_part,
+    bad_bar_dots). `reorder`, `split_cao`, `si_bottom`, `add_dot`,
+    `two_dots`, `open_ba`, `lower_part` and `bar_dots` may come at any
+    position; each applies to the entry as left by the ops before it (the
+    default lookup entry, or use_source's). Every op but a leading
+    use_source goes through apply_op, and the start check is the one
+    apply_ops makes.
     """
     if override_indexes is None:
         override_indexes = {}

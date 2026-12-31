@@ -76,7 +76,8 @@ The sha256 of each upstream file is pinned in `tools/generate_hanja_strokes.py`
     then right stroke), so that they open outwards as in the Korean exam
     form. The outlines and medians of the two strokes are those of the
     character named by `form` (閱 in the pinned AnimCJK Traditional Chinese
-    file, 勝, 半 or 平 in the pinned AnimCJK Korean file), scaled by `scale`
+    file, 勝, 半 or 平 in the pinned AnimCJK Korean file, 增 in the pinned
+    AnimCJK Japanese file: its fourth and fifth strokes), scaled by `scale`
     (from 0.5 to 1.5) and moved so that the left stroke starts at the point
     `at`. Every other stroke is kept as it is, and the entry keeps its
     stroke count.
@@ -86,6 +87,15 @@ The sha256 of each upstream file is pinned in `tools/generate_hanja_strokes.py`
     of those strokes, so that their bottom stays and their height becomes
     `scale` times as tall (from 0.85 to less than 1). Every other stroke is
     kept as it is.
+  - `bar_dots`: replace the horizontal at stroke `start`, which crosses the
+    short vertical before it (十 in the box of 曾), with two dots, so that
+    the box holds the vertical with a dot on each side as in the Korean exam
+    form (left dot, then right dot). The outlines and medians of the two
+    dots are those of 增 in the pinned AnimCJK Japanese file (its ninth and
+    tenth strokes), scaled by `scale` (from 0.5 to 1.5) and moved so that
+    the left dot starts at the point `at`. Every other stroke is kept as it
+    is; each stroke after the old horizontal moves one place later, so the
+    entry has one stroke more.
 - `data/CHANGES.md`: how and when the data was changed from its upstream form,
   placed beside the modified files.
 - `ARPHICPL.TXT`: the Arphic Public License text, as shipped with AnimCJK at

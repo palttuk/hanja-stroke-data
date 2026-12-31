@@ -38,6 +38,32 @@
       ]
     },
     {
+      "char": "僧",
+      "source": "animcjk-ja",
+      "source_sha256": "24009502137a78eb0eef17559ddd9afb5eb688715cf5f9798b583ec1536f1537",
+      "ops": [
+        {
+          "type": "open_ba",
+          "start": 2,
+          "form": "增",
+          "scale": 1.0,
+          "at": [
+            48.2,
+            5.2
+          ]
+        },
+        {
+          "type": "bar_dots",
+          "start": 7,
+          "scale": 1.0,
+          "at": [
+            47.5,
+            35.0
+          ]
+        }
+      ]
+    },
+    {
       "char": "免",
       "source": "animcjk-zhhant",
       "source_sha256": "2412f7f530deee5a8645550cb3d15c7d0840dd017ab62f51635bb1e727dc8f78",
@@ -335,6 +361,38 @@
       ]
     },
     {
+      "char": "層",
+      "source": "animcjk-ja",
+      "source_sha256": "fe228a65978cdae56f7aa7f83e2a73e2f7e9dff7f4728dc0ffff117ba2b4c503",
+      "ops": [
+        {
+          "type": "lower_part",
+          "start": 5,
+          "end": 13,
+          "scale": 0.92
+        },
+        {
+          "type": "open_ba",
+          "start": 3,
+          "form": "增",
+          "scale": 0.82,
+          "at": [
+            47.1,
+            24.8
+          ]
+        },
+        {
+          "type": "bar_dots",
+          "start": 8,
+          "scale": 0.9,
+          "at": [
+            43.9,
+            49.3
+          ]
+        }
+      ]
+    },
+    {
       "char": "巡",
       "source": "animcjk-ja",
       "source_sha256": "4258ba213a5a5de70b8a089dc3266a50f9f5e7af955ffd2fd6bcd9f1a1686904",
@@ -449,6 +507,32 @@
         {
           "type": "split_cao",
           "start": 0
+        }
+      ]
+    },
+    {
+      "char": "憎",
+      "source": "animcjk-ja",
+      "source_sha256": "5ca71db20dc9217ad498dd3757925b3a3eb936c249631030eb4a56a7901e5da5",
+      "ops": [
+        {
+          "type": "open_ba",
+          "start": 3,
+          "form": "增",
+          "scale": 1.0,
+          "at": [
+            51.6,
+            3.6
+          ]
+        },
+        {
+          "type": "bar_dots",
+          "start": 8,
+          "scale": 1.0,
+          "at": [
+            49.7,
+            37.5
+          ]
         }
       ]
     },
@@ -1927,6 +2011,32 @@
       "ops": [
         {
           "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "贈",
+      "source": "animcjk-ja",
+      "source_sha256": "8a005dbfb2383af5d09909791301ce72e8213d0501804f962c699a5af46a7134",
+      "ops": [
+        {
+          "type": "open_ba",
+          "start": 7,
+          "form": "增",
+          "scale": 1.0,
+          "at": [
+            54.4,
+            4.8
+          ]
+        },
+        {
+          "type": "bar_dots",
+          "start": 12,
+          "scale": 1.0,
+          "at": [
+            52.1,
+            36.0
+          ]
         }
       ]
     },

@@ -188,3 +188,27 @@ exam form.
   is their new height.
 
 글자: 隊 送 益 尊 券 脫 判 評 兼 謙 拳 悅 猶 弊 騰 廉 伴 遂 銳 遵 幣 嫌
+
+## 2026-12-31 (曾 bar_dots)
+
+曾 inside the characters below takes the Korean exam form: the two strokes at
+its top open outwards (八) instead of leaning towards each other (丷), and its
+upper box holds a short vertical with a dot on each side instead of a cross
+(十). Each character has one stroke more.
+
+- Shape. The outlines and medians of the four new strokes are those of 增 in
+  the pinned AnimCJK Japanese file (its fourth and fifth strokes for 八, its
+  ninth and tenth for the two dots), each pair moved and scaled as a whole.
+- Room for the strokes. In 層 the strokes under 八 are first made 8 percent
+  shorter from the bottom up, so that they start lower. Only their heights
+  change. No other stroke changes in any character.
+- Stroke order. The left stroke of 八, then the right stroke, at the places of
+  the two strokes they replace. In the box, the vertical, then the left dot,
+  then the right dot: the two dots take the place of the horizontal of the
+  cross, and every stroke after it moves one place later.
+- Ops. In `tools/hanja_stroke_fixes.json`, each character's entry ends with an
+  `open_ba` op whose `form` is 增 and a `bar_dots` op: its `start` is the index
+  of the horizontal that is replaced, `scale` the size of the dots and `at` the
+  point where the left dot starts. In 層 a `lower_part` op comes before them.
+
+글자: 層 僧 憎 贈
