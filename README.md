@@ -6,8 +6,10 @@ dictionary app "도토리 사전". 한국어 한자 필순(획순) 데이터입�
 
 Each `data/strokes_*.json` file maps a character to `strokes` (SVG outline
 paths) and `medians` (the centre line of each stroke). Coordinates are in a
-0-100 range with the origin at the top left. The data is derived from the
-upstream datasets below, so the Arphic Public License applies; read
+0-100 range with the origin at the top left. Every drawn stroke and median is
+inside that range; a few control points of the curves in `strokes` lie
+slightly outside it, so do not clip the path numbers. The data is derived from
+the upstream datasets below, so the Arphic Public License applies; read
 `ARPHICPL.TXT` and `data/CHANGES.md` (the notice of how and when the data was
 changed).
 
@@ -96,6 +98,19 @@ The sha256 of each upstream file is pinned in `tools/generate_hanja_strokes.py`
     the left dot starts at the point `at`. Every other stroke is kept as it
     is; each stroke after the old horizontal moves one place later, so the
     entry has one stroke more.
+  - `graft`: replace strokes `start` to `end` (both included), one part of
+    the character, with strokes `strokes[0]` to `strokes[1]` of the character
+    `from`, which already has that part in its Korean exam form: 淨 in the
+    pinned AnimCJK Japanese file, 飮, 淸, 福, 海, 每, 令 or 領 in the pinned
+    AnimCJK Korean file. The outlines and medians of the new strokes are
+    scaled by `scale` (width, height; each from 0.4 to 1.5) and moved so that
+    the first new stroke starts at the point `at`. Every other stroke is kept
+    as it is. The new strokes take the place of the old ones in the order, and
+    the stroke count changes by the difference of the two parts.
+- `tools/hanja_stroke_donors.json`: the characters that `graft` takes strokes
+  from, converted from the upstream files. The script writes it
+  (`--write-donors`) and, before it uses it, checks it against the upstream
+  files.
 - `data/CHANGES.md`: how and when the data was changed from its upstream form,
   placed beside the modified files.
 - `ARPHICPL.TXT`: the Arphic Public License text, as shipped with AnimCJK at
@@ -107,7 +122,9 @@ The script is kept here for reference. It does not run from this repository
 alone: it reads the exam grade lists `grade_*.json` of the dictionary app and
 resolves paths relative to that app's repository
 (`apps/dictionary/assets/data/hanja/` and `tools/scripts/`), and neither is
-part of this repository. In the app's repository the commands are:
+part of this repository. (`--write-donors` alone runs here: it only reads the
+upstream files and writes `tools/hanja_stroke_donors.json`.) In the app's
+repository the commands are:
 
 ```
 python3 tools/scripts/generate_hanja_strokes.py          # write strokes_*.json

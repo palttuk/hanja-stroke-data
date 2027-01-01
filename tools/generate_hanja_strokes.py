@@ -20,7 +20,7 @@ Source priority per character:
   2. AnimCJK Ja (graphicsJa.txt) — Japanese shinjitai, matches CJK fonts.
      Fallback when a char is absent from the Korean dataset.
   3. makemeahanzi (graphics.txt) — fallback for traditional-only codepoints
-     (e.g., 娛 屛 敎 淸 …) absent from both Korean and shinjitai datasets.
+     (e.g., 娛 靈 驛 鹽 …) absent from both Korean and shinjitai datasets.
 
 Corrections: `tools/scripts/hanja_stroke_fixes.json` lists per-character fixes
 applied after the source data is picked. Each entry is guarded by the source
@@ -104,16 +104,38 @@ character the default lookup did not find. Ops:
               at, shape, range or outline-gap (BA_MIN_GAP, or one outline
               inside another) failure is bad_bar_dots. May come at any
               position (the table puts it after the character's open_ba).
+  graft       {"type": "graft", "start": a, "end": b, "from": D,
+              "strokes": [c, d], "scale": [sx, sy], "at": [x, y]}: strokes
+              a..b (ints, both ends included, at least one stroke left) are
+              replaced by strokes c..d of the donor character D, moved so
+              that the first point of stroke c's median lands on (x, y)
+              (each an int or float in [0, 100]) and scaled about it by sx
+              across and sy down (GRAFT_MIN_SCALE to GRAFT_MAX_SCALE, int or
+              float); the stroke count changes by (d - c) - (b - a). A
+              start, end, from, strokes, scale, at, shape (the strokes are
+              there already, or the entry cannot be read), range (of the
+              drawn curve, not of its control points) or outline-gap
+              (BA_MIN_GAP from every stroke left, or one outline inside
+              another) failure is bad_graft. May come at any position.
+
+Donors: `hanja_stroke_donors.json`, beside this script, holds the entries
+graft takes strokes from, converted from the sources as DONOR_SOURCES pins
+them. Only --write-donors writes it. An entry that does not match its sha256
+is never used (bad_donor), and a generating or --check run compares the whole
+file with the sources.
 
 Usage:
   python3 tools/scripts/generate_hanja_strokes.py            # write strokes_*.json
   python3 tools/scripts/generate_hanja_strokes.py --check    # compare, write nothing
+  python3 tools/scripts/generate_hanja_strokes.py --write-donors
+                                           # write hanja_stroke_donors.json only
 
-Exit codes: 0 ok, 1 unexpected missing characters, 2 source sha256 mismatch,
-3 fix guard failure or invalid / unimplemented fix operation, 4 --check found a
+Exit codes: 0 ok, 1 unexpected missing characters, 2 source sha256 mismatch
+(or a usage error), 3 fix guard failure, invalid / unimplemented fix operation
+or a donor that is missing or not the pinned one, 4 --check found a
 difference, 5 a grade input file listed in GRADE_TO_STROKE_FILE is missing
-(in every mode). Nothing is written unless every file was generated
-successfully.
+(in every mode but --write-donors). Nothing is written unless every file was
+generated successfully.
 
 License / attribution for the generated stroke data is recorded in
 `apps/dictionary/THIRD_PARTY_NOTICES.md` — update that file whenever a new
@@ -203,6 +225,10 @@ GRADE_TO_STROKE_FILE = {
 }
 
 DEFAULT_FIXES_PATH = REPO_ROOT / "tools/scripts/hanja_stroke_fixes.json"
+
+# The entries graft takes strokes from (see DONOR_SOURCES); beside this script
+# in the public repository too.
+DONORS_PATH = Path(__file__).resolve().parent / "hanja_stroke_donors.json"
 
 # 畓 (U+7553) is Korean-only and absent from every upstream source; it is the
 # one character allowed to be missing without failing the run.
@@ -448,7 +474,7 @@ class FixError(Exception):
     `reason` is one of: missing_char, unknown_source, use_source_default,
     source_mismatch, override_missing_char, source_hash_mismatch, empty_ops,
     unsupported_op, bad_reorder, bad_split, bad_si, bad_dot, bad_two_dots,
-    bad_open_ba, bad_lower_part, bad_bar_dots.
+    bad_open_ba, bad_lower_part, bad_bar_dots, bad_graft, bad_donor.
     """
 
     def __init__(self, reason: str, message: str) -> None:
@@ -1895,9 +1921,10 @@ def _chak_small(median: list) -> bool:
 def _start_leaves_problem(
     entry: object, k: object, count: int, count_word: str
 ) -> str | None:
-    """The start rules of two_dots, open_ba, lower_part and bar_dots: k is an
-    int, not negative, and leaves `count` strokes (`count_word` in the
-    reason) when the strokes are a list (otherwise the shape rule fails)."""
+    """The start rules of two_dots, open_ba, lower_part, bar_dots and graft:
+    k is an int, not negative, and leaves `count` strokes (`count_word` in
+    the reason) when the strokes are a list (otherwise the shape rule
+    fails)."""
     if type(k) is not int:
         return f"start {_si_repr(k)} is not an int"
     if k < 0:
@@ -1907,6 +1934,19 @@ def _start_leaves_problem(
         return (
             f"start {_si_repr(k)} does not leave {count_word} of {len(strokes)} "
             "strokes"
+        )
+    return None
+
+
+def _stroke_lists_problem(strokes: object, medians: object) -> str | None:
+    """The first shape rule of two_dots, open_ba, lower_part, bar_dots and
+    graft: an entry's strokes and medians are lists of one length."""
+    if not isinstance(strokes, list) or not isinstance(medians, list):
+        return "shape needs strokes and medians that are lists"
+    if len(strokes) != len(medians):
+        return (
+            f"shape needs a median per stroke ({len(strokes)} strokes, "
+            f"{len(medians)} medians)"
         )
     return None
 
@@ -1921,13 +1961,9 @@ def _chak_shape_problem(entry: dict, k: int) -> str | None:
     """The shape rules after the start rules, in the design's order."""
     strokes = entry["strokes"]
     medians = entry["medians"]
-    if not isinstance(strokes, list) or not isinstance(medians, list):
-        return "shape needs strokes and medians that are lists"
-    if len(strokes) != len(medians):
-        return (
-            f"shape needs a median per stroke ({len(strokes)} strokes, "
-            f"{len(medians)} medians)"
-        )
+    problem = _stroke_lists_problem(strokes, medians)
+    if problem is not None:
+        return problem
     for i in (k, k + 1, k + 2):
         if not _chak_median_ok(medians[i]):
             return f"shape needs stroke {i}'s {_CHAK_MEDIAN_RULE}"
@@ -2264,13 +2300,9 @@ def _ba_shape_problem(entry: dict, k: int) -> str | None:
     """The shape rules after the start rules, in the design's order."""
     strokes = entry["strokes"]
     medians = entry["medians"]
-    if not isinstance(strokes, list) or not isinstance(medians, list):
-        return "shape needs strokes and medians that are lists"
-    if len(strokes) != len(medians):
-        return (
-            f"shape needs a median per stroke ({len(strokes)} strokes, "
-            f"{len(medians)} medians)"
-        )
+    problem = _stroke_lists_problem(strokes, medians)
+    if problem is not None:
+        return problem
     for i in (k, k + 1):
         if not _chak_median_ok(medians[i]):
             return f"shape needs stroke {i}'s {_CHAK_MEDIAN_RULE}"
@@ -2326,6 +2358,11 @@ def _ba_scale_at_problem(scale: object, at: object) -> str | None:
         return f"scale {_si_repr(scale)} is not a number"
     if not BA_MIN_SCALE <= scale <= BA_MAX_SCALE:  # NaN fails here
         return f"scale {_si_repr(scale)} is not from BA_MIN_SCALE to BA_MAX_SCALE"
+    return _ba_at_problem(at)
+
+
+def _ba_at_problem(at: object) -> str | None:
+    """The at rule of open_ba, bar_dots and graft."""
     if not isinstance(at, list) or len(at) != 2:
         return f"at {_si_repr(at)} is not a list of two numbers"
     # In [0, 100] also means finite (NaN and infinities fail).
@@ -2414,20 +2451,21 @@ def open_ba(char: str, entry: dict, op: dict) -> dict:
 LOWER_MIN_SCALE: float = 0.85
 
 
-def _lower_end_problem(entry: object, a: int, b: object) -> str | None:
-    """The end rules: b is an int, not before a, a stroke, and a..b is not
-    every stroke (one stroke has to stay); the count rules only when the
+def _end_problem(entry: object, a: int, b: object, verb: str) -> str | None:
+    """The end rules of lower_part and graft: b is an int, not before a, a
+    stroke, and a..b is not every stroke (one stroke has to stay; `verb` says
+    in the reason what the op does to a..b); the count rules only when the
     strokes are a list (otherwise the shape rule fails)."""
     if type(b) is not int:
         return f"end {_si_repr(b)} is not an int"
     if b < a:
-        return f"end {_si_repr(b)} is before start {a}"
+        return f"end {_si_repr(b)} is before start {_si_repr(a)}"
     strokes = entry.get("strokes") if isinstance(entry, dict) else None
     if isinstance(strokes, list):
         if b >= len(strokes):
             return f"end {_si_repr(b)} is not one of the {len(strokes)} strokes"
         if a == 0 and b == len(strokes) - 1:
-            return f"end {_si_repr(b)} with start 0 lowers every stroke"
+            return f"end {_si_repr(b)} with start 0 {verb} every stroke"
     return None
 
 
@@ -2454,13 +2492,9 @@ def _lower_shape_problem(entry: object, a: int, b: int) -> str | None:
     try:
         strokes = entry["strokes"]
         medians = entry["medians"]
-        if not isinstance(strokes, list) or not isinstance(medians, list):
-            return "shape needs strokes and medians that are lists"
-        if len(strokes) != len(medians):
-            return (
-                f"shape needs a median per stroke ({len(strokes)} strokes, "
-                f"{len(medians)} medians)"
-            )
+        problem = _stroke_lists_problem(strokes, medians)
+        if problem is not None:
+            return problem
         for i in range(a, b + 1):
             if not _chak_median_ok(medians[i]):
                 return f"shape needs stroke {i}'s {_CHAK_MEDIAN_RULE}"
@@ -2546,7 +2580,7 @@ def _lower_guard_problem(
 def _lower_part(entry: dict, a: object, b: object, scale: object) -> dict:
     problem = (
         _start_leaves_problem(entry, a, 1, "one")
-        or _lower_end_problem(entry, a, b)
+        or _end_problem(entry, a, b, "lowers")
         or _lower_scale_problem(scale)
         or _lower_shape_problem(entry, a, b)
     )
@@ -2648,13 +2682,9 @@ def _bar_shape_problem(entry: dict, h: int) -> str | None:
     """The shape rules after the start rules, in the design's order."""
     strokes = entry["strokes"]
     medians = entry["medians"]
-    if not isinstance(strokes, list) or not isinstance(medians, list):
-        return "shape needs strokes and medians that are lists"
-    if len(strokes) != len(medians):
-        return (
-            f"shape needs a median per stroke ({len(strokes)} strokes, "
-            f"{len(medians)} medians)"
-        )
+    problem = _stroke_lists_problem(strokes, medians)
+    if problem is not None:
+        return problem
     for i in (h - 1, h):
         if not _chak_median_ok(medians[i]):
             return f"shape needs stroke {i}'s {_CHAK_MEDIAN_RULE}"
@@ -2750,11 +2780,315 @@ def bar_dots(char: str, entry: dict, op: dict) -> dict:
     )
 
 
+# --- graft (stage 2-8) --------------------------------------------------------
+#
+# Where a part is drawn in another form than the exam's (爫 飠 靑 示 每 令), its
+# strokes a..b are replaced by strokes c..d of a donor character that has the
+# part in the exam's form, moved and scaled across and down separately. The op
+# does not know parts, so it has no shape rule for the place: the source
+# sha256 of the fix entry, the op table and the approval hashes hold it.
+# Formulas are evaluated exactly as written in the stage 2-8 design (part 1 of
+# its plan document, sections 3 and 4); numbers are rounded only when written.
+
+
+class DonorSource(NamedTuple):
+    """Where a donor comes from and what it must be: `source` a name of
+    SOURCES or OVERRIDE_SOURCES, `source_sha256` the source_entry_sha256 of
+    its raw entry, `entry_sha256` the sha256 of serialize(converted entry)."""
+
+    source: str
+    source_sha256: str
+    entry_sha256: str
+
+
+# The donors, in the order of hanja_stroke_donors.json. A donor stays here
+# even when no fix uses it.
+DONOR_SOURCES: dict[str, DonorSource] = {
+    "淨": DonorSource(
+        "animcjk-ja",
+        "994c4795a1919cdceb88700afcbc9435cad14229cf90c87032332d9dc3816dc8",
+        "d9a8897ab6fc65a6bbcd606157306ecc4ba2ee64c5dac42fc70736f36dd1710a",
+    ),
+    "飮": DonorSource(
+        "animcjk-ko",
+        "f907d20307a011d5e3e6913a44ddfec3a78800318bd22a5cac2ae9b2614aa8e2",
+        "6561f17b5aba2718190db835283a35a4567c68332ec0760e0f28d7de31cd1b6d",
+    ),
+    "淸": DonorSource(
+        "animcjk-ko",
+        "54d2e2532de26d7e293ee6f012c802fbb08b49c562bbc7583f018f94b265c06e",
+        "77792faac0a54fbf4d9fa0e4255fd6bf852fc071627c4ef5b061b53e9e3d05ee",
+    ),
+    "福": DonorSource(
+        "animcjk-ko",
+        "09932f74700274bab75dfd522b561f559ba3a2b86086b67273a29d66da7cf6a4",
+        "f3cb38dac60fe58efc9ecf151333bcc6fb5c602a37200fd89ddef6ce7d81132e",
+    ),
+    "海": DonorSource(
+        "animcjk-ko",
+        "acfe07e08e1f937a9b71a16f85a5dfda217b6a712a11951cdf49a2b669cd825d",
+        "488746bb39f4c9c5b21db35a926a1e3a090128ebf0198cb0a53730eace353eb1",
+    ),
+    "每": DonorSource(
+        "animcjk-ko",
+        "8f0aca476a892a204aace51e682b02685d84586a05fababd8abac2bc9c8aab86",
+        "5081caa5f1ec4411cdbe1fe84d3c01e8ba3c4ccbf55a7e36757c4e147f0ff284",
+    ),
+    "令": DonorSource(
+        "animcjk-ko",
+        "06944ac45a73688bf2efa07a024c87bc6da388c6b2ef80b22355d89cf590f73a",
+        "4557367183abf5d63c75e94634514c9114ed91e6733c8de5e5885d8dc6e7e256",
+    ),
+    "領": DonorSource(
+        "animcjk-ko",
+        "7b4d843b046ba49687c3e2fdeea15460d434288fed9d469d10bf9d4f7e5b14b0",
+        "6f5210918ceded59228d520d009c238329d613108f68b53c9b93b0bdf7f55882",
+    ),
+}
+
+# The op's two scales are each from GRAFT_MIN_SCALE to GRAFT_MAX_SCALE. The new
+# strokes keep BA_MIN_GAP from every stroke left, as open_ba's do.
+GRAFT_MIN_SCALE: float = 0.4
+GRAFT_MAX_SCALE: float = 1.5
+
+
+def _entry_sha256(entry: object) -> str:
+    return hashlib.sha256(serialize(entry)).hexdigest()
+
+
+def donor_entries(
+    indexes: list[tuple[str, dict[str, dict]]],
+    override_indexes: dict[str, dict[str, dict]],
+) -> dict[str, dict]:
+    """The converted entry of every donor, in the order of DONOR_SOURCES,
+    from the sources (`indexes` and `override_indexes` as load_indexes and
+    load_override_indexes return them). A donor is looked up exactly as
+    written (no NFC, no VARIANT_MAP). An unknown source, a character it does
+    not have or either sha256 differing is FixError("bad_donor")."""
+    known = {source.name for source in SOURCES + OVERRIDE_SOURCES}
+    by_name = {**dict(indexes), **override_indexes}
+    entries: dict[str, dict] = {}
+    for char, spec in DONOR_SOURCES.items():
+        if spec.source not in known:
+            raise FixError(
+                "bad_donor", f"{spec.source!r} for {char} is not a known source"
+            )
+        raw = by_name.get(spec.source, {}).get(char)
+        if raw is None:
+            raise FixError("bad_donor", f"{char} is not in {spec.source}")
+        if source_entry_sha256(raw) != spec.source_sha256:
+            raise FixError(
+                "bad_donor", f"the source entry of {char} is not the pinned one"
+            )
+        entry = _convert_entry(raw)
+        if _entry_sha256(entry) != spec.entry_sha256:
+            raise FixError(
+                "bad_donor", f"the converted {char} does not have the pinned sha256"
+            )
+        entries[char] = entry
+    return entries
+
+
+def load_donors() -> dict[str, dict]:
+    """The donors of DONORS_PATH, checked against DONOR_SOURCES: the same
+    characters in the same order, each with its entry_sha256, and nothing
+    else in the file: its bytes are serialize(donors), so a second entry of
+    a key, which json drops, is seen too. The file is read and checked on
+    every call, so every caller (the fix builder, the board and approval
+    tool and the data tests too) sees a changed one. A file that is missing,
+    cannot be read or differs is FixError("bad_donor")."""
+    try:
+        data = DONORS_PATH.read_bytes()
+        donors = json.loads(data.decode("utf-8"))
+        if not isinstance(donors, dict) or list(donors) != list(DONOR_SOURCES):
+            raise FixError(
+                "bad_donor",
+                f"{DONORS_PATH.name} does not hold {' '.join(DONOR_SOURCES)} in order",
+            )
+        for char, spec in DONOR_SOURCES.items():
+            if _entry_sha256(donors[char]) != spec.entry_sha256:
+                raise FixError(
+                    "bad_donor",
+                    f"{char} in {DONORS_PATH.name} does not have the pinned sha256",
+                )
+        if serialize(donors) != data:
+            raise FixError(
+                "bad_donor", f"{DONORS_PATH.name} is not as --write-donors writes it"
+            )
+    except (OSError, ValueError, RecursionError) as e:
+        raise FixError(
+            "bad_donor", f"cannot read {DONORS_PATH.name}: {type(e).__name__}: {e}"
+        ) from e
+    return donors
+
+
+def _graft_strokes_problem(span: object, count: int) -> str | None:
+    """The strokes rule: [c, d], ints, 0 <= c <= d < `count`, the donor's
+    stroke count."""
+    if (
+        not isinstance(span, list)
+        or len(span) != 2
+        or any(type(i) is not int for i in span)
+    ):
+        return f"strokes {_si_repr(span)} is not a list of two ints"
+    if not 0 <= span[0] <= span[1] < count:
+        return f"strokes {_si_repr(span)} is not a range of the donor's {count} strokes"
+    return None
+
+
+def _graft_scale_problem(scale: object) -> str | None:
+    """The scale rule: [sx, sy], each an int or float (not bool) from
+    GRAFT_MIN_SCALE to GRAFT_MAX_SCALE."""
+    if (
+        not isinstance(scale, list)
+        or len(scale) != 2
+        or any(type(v) not in (int, float) for v in scale)
+    ):
+        return f"scale {_si_repr(scale)} is not a list of two numbers"
+    # NaN fails here.
+    if not all(GRAFT_MIN_SCALE <= v <= GRAFT_MAX_SCALE for v in scale):
+        return (
+            f"scale {_si_repr(scale)} is not two numbers from GRAFT_MIN_SCALE to "
+            "GRAFT_MAX_SCALE"
+        )
+    return None
+
+
+def _graft_shape_problem(entry: object) -> str | None:
+    """The entry has a list of strokes and as many medians. The contents are
+    not looked at: the op's own rules cannot tell the right place."""
+    strokes = entry.get("strokes") if isinstance(entry, dict) else None
+    medians = entry.get("medians") if isinstance(entry, dict) else None
+    return _stroke_lists_problem(strokes, medians)
+
+
+def _graft_build(donor: dict, c: int, d: int, scale: list, at: list) -> list:
+    """The written path and median of strokes c..d of the entry `donor`:
+    every point (p, q) moved to (x + (p - X) * sx, y + (q - Y) * sy), (X, Y)
+    the first point of stroke c's median (stage 2-8 design section 4),
+    without the guard."""
+    base_x, base_y = donor["medians"][c][0]
+    scale_x, scale_y = scale
+    at_x, at_y = at
+
+    def move(p: float, q: float) -> tuple:
+        return at_x + (p - base_x) * scale_x, at_y + (q - base_y) * scale_y
+
+    return [
+        _move_template(donor["strokes"][i], donor["medians"][i], move)
+        for i in range(c, d + 1)
+    ]
+
+
+def _drawn_in_range(path: str, median: list) -> bool:
+    """Whether the median and the drawn outline are in [0, 100]: every number
+    of `median` and every point of `path` flattened by _dot_polyline (so a
+    curve may pass by less than SI_FLAT_TOL). Unlike _written_in_range, a
+    control point may lie outside: 淸's long bar has one in the source."""
+    numbers = [v for point in median for v in point]
+    numbers += [v for point in _dot_polyline(path) for v in point]
+    return all(0 <= v <= 100 for v in numbers)
+
+
+def _graft_gap_problem(
+    strokes: list, a: int, b: int, written: list, c: int, donor: str
+) -> str | None:
+    """The gap rule: each stroke of `written` (donor strokes c, c+1, ...) is
+    at least BA_MIN_GAP from every stroke of `strokes` but a..b, and neither
+    lies inside the other (_dot_clearance). The new strokes are not measured
+    against each other: they already touch in the donor."""
+    kept = [j for j in range(len(strokes)) if j < a or j > b]
+    for i, (path, _) in enumerate(written, c):
+        close = _dot_clearance(path, [strokes[j] for j in kept], BA_MIN_GAP)
+        if close is not None:
+            k, gap = close
+            pair = f"gap from stroke {i} of {donor} to stroke {kept[k]}"
+            if gap is None:
+                return f"{pair} is none: one is inside the other"
+            return f"{pair} is {gap!r} (< BA_MIN_GAP)"
+    return None
+
+
+def _graft(
+    entry: dict, a: object, b: object, donor: object, span: object, scale: object,
+    at: object,
+) -> dict:
+    problem = _start_leaves_problem(entry, a, 1, "one") or _end_problem(
+        entry, a, b, "takes out"
+    )
+    if problem is not None:
+        raise _DotRule(problem)
+    template = load_donors().get(donor) if isinstance(donor, str) else None
+    if template is None:
+        raise _DotRule(f"from {_si_repr(donor)} is not one of {' '.join(DONOR_SOURCES)}")
+    problem = (
+        _graft_strokes_problem(span, len(template["strokes"]))
+        or _graft_scale_problem(scale)
+        or _ba_at_problem(at)
+        or _graft_shape_problem(entry)
+    )
+    if problem is not None:
+        raise _DotRule(problem)
+    c, d = span
+    written = _graft_build(template, c, d, scale, at)
+    new_strokes = [path for path, _ in written]
+    new_medians = [median for _, median in written]
+    strokes, medians = entry["strokes"], entry["medians"]
+    if strokes[a:b + 1] == new_strokes and medians[a:b + 1] == new_medians:
+        raise _DotRule(f"shape has the new strokes at {a} to {b} already")
+    for i, (path, median) in enumerate(written, c):
+        if not _drawn_in_range(path, median):
+            raise _DotRule(f"range of stroke {i} of {donor} leaves [0, 100]")
+    try:
+        problem = _graft_gap_problem(strokes, a, b, written, c, donor)
+    except (ValueError, IndexError, KeyError, TypeError, ZeroDivisionError) as e:
+        # The new strokes were read above, so a stroke left is the cause.
+        problem = f"shape cannot read the entry: {type(e).__name__}: {e}"
+    if problem is not None:
+        raise _DotRule(problem)
+    return {
+        "strokes": strokes[:a] + new_strokes + strokes[b + 1:],
+        "medians": copy.deepcopy(medians[:a])
+        + new_medians
+        + copy.deepcopy(medians[b + 1:]),
+    }
+
+
+def graft(char: str, entry: dict, op: dict) -> dict:
+    """Return a new entry with strokes op["start"]..op["end"] replaced by
+    strokes op["strokes"] = [c, d] of the donor op["from"], scaled by
+    op["scale"] = [sx, sy] and placed at op["at"] (stage 2-8 design section
+    4); the stroke count changes by (d - c) - (end - start), every other
+    stroke is kept as is and `entry` is not changed. Checks, in order: start,
+    end, from, strokes, scale, at, shape, range (every new stroke), gap; the
+    reason's first word names the check, a new stroke is numbered as in the
+    donor and one left as in `entry`. A rule failure and every ValueError,
+    IndexError, KeyError, TypeError or ZeroDivisionError raised on the way
+    become FixError("bad_graft"); the FixError("bad_donor") of load_donors
+    and any other exception (an internal bug) go through as they are."""
+    fields = op if isinstance(op, dict) else {}
+    start = fields.get("start")
+    return _dot_op_result(
+        "bad_graft",
+        char,
+        start,
+        lambda: _graft(
+            entry,
+            start,
+            fields.get("end"),
+            fields.get("from"),
+            fields.get("strokes"),
+            fields.get("scale"),
+            fields.get("at"),
+        ),
+    )
+
+
 def apply_op(char: str, entry: dict, op: dict, position: int) -> dict:
     """Apply one op other than a leading use_source to `entry` (`position`
     is its index in the fix's ops, for the message). reorder, split_cao,
-    si_bottom, add_dot, two_dots, open_ba, lower_part and bar_dots; anything
-    else is unsupported_op."""
+    si_bottom, add_dot, two_dots, open_ba, lower_part, bar_dots and graft;
+    anything else is unsupported_op."""
     op_type = _op_type(op)
     if op_type == "reorder":
         return _reorder(char, entry, op)
@@ -2772,6 +3106,8 @@ def apply_op(char: str, entry: dict, op: dict, position: int) -> dict:
         return lower_part(char, entry, op)
     if op_type == "bar_dots":
         return bar_dots(char, entry, op)
+    if op_type == "graft":
+        return graft(char, entry, op)
     raise FixError(
         "unsupported_op", f"op {op_type!r} at position {position} is not supported"
     )
@@ -2817,10 +3153,11 @@ def apply_fixes(
     starts of the entry's si_bottom ops (ints, strictly ascending, at least 6
     apart; bad_si), then the ops in order (unsupported_op, bad_reorder,
     bad_split, bad_si, bad_dot, bad_two_dots, bad_open_ba, bad_lower_part,
-    bad_bar_dots). `reorder`, `split_cao`, `si_bottom`, `add_dot`,
-    `two_dots`, `open_ba`, `lower_part` and `bar_dots` may come at any
-    position; each applies to the entry as left by the ops before it (the
-    default lookup entry, or use_source's). Every op but a leading
+    bad_bar_dots, bad_graft, and bad_donor when graft's donors file is not
+    the pinned one). `reorder`, `split_cao`, `si_bottom`, `add_dot`,
+    `two_dots`, `open_ba`, `lower_part`, `bar_dots` and `graft` may come at
+    any position; each applies to the entry as left by the ops before it
+    (the default lookup entry, or use_source's). Every op but a leading
     use_source goes through apply_op, and the start check is the one
     apply_ops makes.
     """
@@ -2947,17 +3284,57 @@ def _load_fixes(path: Path) -> list[dict]:
         return json.load(f)["fixes"]
 
 
+def _check_donors_file(
+    indexes: list[tuple[str, dict[str, dict]]],
+    override_indexes: dict[str, dict[str, dict]],
+) -> None:
+    """FixError("bad_donor") unless DONORS_PATH holds exactly the bytes
+    --write-donors writes from these sources."""
+    expected = serialize(donor_entries(indexes, override_indexes))
+    try:
+        actual = DONORS_PATH.read_bytes()
+    except OSError as e:
+        raise FixError("bad_donor", f"cannot read {DONORS_PATH}: {e}") from e
+    if actual != expected:
+        raise FixError(
+            "bad_donor", f"{DONORS_PATH} differs from the sources (--write-donors)"
+        )
+
+
+def _write_donors(cache_dir: Path) -> int:
+    """--write-donors: write DONORS_PATH from the sources and nothing else."""
+    try:
+        entries = donor_entries(load_indexes(cache_dir), load_override_indexes(cache_dir))
+    except SourceHashError as e:
+        print(f"ERROR: {e}", file=sys.stderr)
+        return EXIT_SOURCE_HASH
+    except FixError as e:
+        print(f"ERROR: {e}", file=sys.stderr)
+        return EXIT_FIX_FAILED
+    DONORS_PATH.write_bytes(serialize(entries))
+    print(f"Done. Wrote {len(entries)} donors to {DONORS_PATH}.")
+    return EXIT_OK
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
         "--check",
         action="store_true",
         help="compare generated bytes with the files on disk; write nothing",
+    )
+    mode.add_argument(
+        "--write-donors",
+        action="store_true",
+        help=f"write {DONORS_PATH.name} from the sources and nothing else",
     )
     parser.add_argument("--fixes", type=Path, default=DEFAULT_FIXES_PATH)
     parser.add_argument("--cache-dir", type=Path, default=None)
     args = parser.parse_args(argv)
     cache_dir = args.cache_dir or Path(tempfile.gettempdir())
+    if args.write_donors:
+        return _write_donors(cache_dir)
 
     try:
         check_grade_files()
@@ -2975,6 +3352,11 @@ def main(argv: list[str] | None = None) -> int:
     except SourceHashError as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return EXIT_SOURCE_HASH
+    try:
+        _check_donors_file(indexes, override_indexes)
+    except FixError as e:
+        print(f"ERROR: {e}", file=sys.stderr)
+        return EXIT_FIX_FAILED
     try:
         files, missing, counts, lines = _build_all(indexes, fixes, override_indexes)
     except (FixError, KeyError, TypeError) as e:

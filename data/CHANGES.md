@@ -212,3 +212,39 @@ upper box holds a short vertical with a dot on each side instead of a cross
   point where the left dot starts. In 層 a `lower_part` op comes before them.
 
 글자: 層 僧 憎 贈
+
+## 2027-01-01 (爫 飠 靑 示 每 令 graft)
+
+One part of each character below takes the Korean exam form. The strokes of
+the part are replaced by the strokes of the same part in another character
+that already has the exam form.
+
+- 爫 in 暖 援 乳 採 浮 彩 妥, from 淨: the short left stroke falls to the left
+  and the right stroke to the right, instead of leaning towards each other.
+  Order: top stroke, left, middle, right.
+- 飠 in 餘 館 飯 飾 飢 餓 飽, from 飮: the bottom ends in two horizontals
+  instead of a rising stroke and a dot. One stroke more.
+- 靑 in 情 精 請 晴, from 淸: the lower box holds a short vertical and one
+  horizontal instead of two horizontals. In 精 請 晴 the order of the top
+  changes from horizontal, vertical, horizontal, horizontal to horizontal,
+  horizontal, vertical, horizontal, as in the other characters with 靑.
+- 示 in 視 祈 禍 祥, from 福: two horizontals, a vertical, a left and a right
+  stroke (示) instead of the four-stroke 礻. One stroke more.
+- 每 in 悔 侮 敏 梅, from 海, and in 繁, from 每; the 母 of 毒, also from 每: two
+  dots inside instead of one long stroke, drawn before the long horizontal.
+  One stroke more.
+- 令 in 嶺, from 領, and the part under 人 in 冷 零, from 令: a short horizontal
+  and 卩 instead of a dot and マ.
+- Shape. The outlines and medians are those of the pinned AnimCJK files: 淨 of
+  the Japanese file, 飮 淸 福 海 每 令 領 of the Korean file. Each part is moved
+  and scaled as a whole, its width and its height separately. No other stroke
+  changes, and the new strokes take the place of the old ones in the order.
+- Each character has the Korean exam stroke count now.
+- 飽 still has another part that differs from the exam form (the 巳 in 包).
+- Ops. In `tools/hanja_stroke_fixes.json`, each character's entry has one
+  `graft` op: strokes `start` to `end` are replaced by strokes `strokes[0]` to
+  `strokes[1]` of the character `from`, `scale` is the width and height they
+  are scaled by, and `at` the point where the first new stroke starts. The
+  characters they are taken from are in `tools/hanja_stroke_donors.json`.
+
+글자: 情 冷 暖 毒 視 餘 精 請 援 乳 採 館 祈 嶺 梅 飯 繁 浮 飾 彩 禍 悔 飢 零 侮 敏 祥 餓 晴 妥 飽
