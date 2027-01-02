@@ -25,8 +25,9 @@ Default sources, used in this priority order, each pinned to a commit:
 
 Sources named per character, used only for the characters whose entry in
 `tools/hanja_stroke_fixes.json` names them (never in the default lookup). The
-one exception is 閱 of animcjk-zhhant: its two strokes of 八 are also the shape
-that the `open_ba` op below puts into other characters:
+exceptions are three characters of animcjk-zhhant whose strokes are also put
+into other characters: the two strokes of 八 in 閱, by the `open_ba` op below,
+and strokes of 舞 and 抱, by the `graft` op below:
 
 | Name | File | Commit |
 |---|---|---|
@@ -100,13 +101,14 @@ The sha256 of each upstream file is pinned in `tools/generate_hanja_strokes.py`
     entry has one stroke more.
   - `graft`: replace strokes `start` to `end` (both included), one part of
     the character, with strokes `strokes[0]` to `strokes[1]` of the character
-    `from`, which already has that part in its Korean exam form: 淨 in the
-    pinned AnimCJK Japanese file, 飮, 淸, 福, 海, 每, 令 or 領 in the pinned
-    AnimCJK Korean file. The outlines and medians of the new strokes are
-    scaled by `scale` (width, height; each from 0.4 to 1.5) and moved so that
-    the first new stroke starts at the point `at`. Every other stroke is kept
-    as it is. The new strokes take the place of the old ones in the order, and
-    the stroke count changes by the difference of the two parts.
+    `from`, which already has that part in its Korean exam form: 淨, 巷 or 卷
+    in the pinned AnimCJK Japanese file, 飮, 淸, 福, 海, 每, 令, 領, 所 or 消 in
+    the pinned AnimCJK Korean file, 舞 or 抱 in the pinned AnimCJK Traditional
+    Chinese file. The outlines and medians of the new strokes are scaled by
+    `scale` (width, height; each from 0.4 to 1.5) and moved so that the first
+    new stroke starts at the point `at`. Every other stroke is kept as it is.
+    The new strokes take the place of the old ones in the order, and the
+    stroke count changes by the difference of the two parts.
 - `tools/hanja_stroke_donors.json`: the characters that `graft` takes strokes
   from, converted from the upstream files. The script writes it
   (`--write-donors`) and, before it uses it, checks it against the upstream

@@ -2782,13 +2782,16 @@ def bar_dots(char: str, entry: dict, op: dict) -> dict:
 
 # --- graft (stage 2-8) --------------------------------------------------------
 #
-# Where a part is drawn in another form than the exam's (爫 飠 靑 示 每 令), its
-# strokes a..b are replaced by strokes c..d of a donor character that has the
-# part in the exam's form, moved and scaled across and down separately. The op
-# does not know parts, so it has no shape rule for the place: the source
-# sha256 of the fix entry, the op table and the approval hashes hold it.
-# Formulas are evaluated exactly as written in the stage 2-8 design (part 1 of
-# its plan document, sections 3 and 4); numbers are rounded only when written.
+# Where a part is drawn in another form than the exam's (爫 飠 靑 示 每 令 in
+# stage 2-8; 戶 巳 㔾 小 舛 and 爫 in stage 2-9), its strokes a..b are replaced
+# by strokes c..d of a donor character that has the part in the exam's form,
+# moved and scaled across and down separately. The op does not know parts, so
+# it has no shape rule for the place: the source sha256 of the fix entry, the
+# op table and the approval hashes hold it. Formulas are evaluated exactly as
+# written in the stage 2-8 design (part 1 of its plan document, sections 3 and
+# 4); numbers are rounded only when written. Stage 2-9 (part 1 of its plan
+# document, section 3) adds donors only, two of them (舞 抱) from the override
+# source animcjk-zhhant.
 
 
 class DonorSource(NamedTuple):
@@ -2843,6 +2846,36 @@ DONOR_SOURCES: dict[str, DonorSource] = {
         "animcjk-ko",
         "7b4d843b046ba49687c3e2fdeea15460d434288fed9d469d10bf9d4f7e5b14b0",
         "6f5210918ceded59228d520d009c238329d613108f68b53c9b93b0bdf7f55882",
+    ),
+    "巷": DonorSource(
+        "animcjk-ja",
+        "0d4b4a5054753ce9d2d9848239d0b3c9c617f1bc739da5b580b82e97d62f851e",
+        "49be3f81182b64ff76fc5b9f81770bc71f3fd2e78b31933b7aea422a1411bc2f",
+    ),
+    "舞": DonorSource(
+        "animcjk-zhhant",
+        "09d90da9a83a0115cdc9a34ddbcfefdc90bd0775e5744f4da277a3b57e64f49a",
+        "9aeebdc8e47b900282a1d78bc1ce570447e9bc3ed7cb5e9d2b3a92b6f1c0f651",
+    ),
+    "抱": DonorSource(
+        "animcjk-zhhant",
+        "13fa4b2fa37eace1df456d5a650c04db3ac1d8ebd5e3b47e38fbad5a402dc45d",
+        "fbedfd38b3bfb3e85fbf10fd82a49b54d917b9920e2765e29e3651385ab083a8",
+    ),
+    "所": DonorSource(
+        "animcjk-ko",
+        "342cff1916f27c6f557fe94b4ab7f070af5f242bb875eeb3d0835be703be74a9",
+        "7b89021f81077d2db625087bee000d1a1023d53cd45e5aa9826d0ce2ffe63fbf",
+    ),
+    "消": DonorSource(
+        "animcjk-ko",
+        "2692e7e206c2d55630d263f8d752c073756e4681a5d4d725b1a7cd3d9a60d107",
+        "a76f8f8f46c8b226ead4d51155d1f7e6b47fa3e70064504a8c89ed11835a4e1d",
+    ),
+    "卷": DonorSource(
+        "animcjk-ja",
+        "268ded8836e713c1f628b5cc9440750b321e6e67cb56869725fd3f8a48f198fe",
+        "75278701f3eabcaf39db7c120dcabe4d9dcc562a2ac10bff2ed081f0f08497b1",
     ),
 }
 

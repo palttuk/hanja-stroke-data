@@ -248,3 +248,37 @@ that already has the exam form.
   characters they are taken from are in `tools/hanja_stroke_donors.json`.
 
 글자: 情 冷 暖 毒 視 餘 精 請 援 乳 採 館 祈 嶺 梅 飯 繁 浮 飾 彩 禍 悔 飢 零 侮 敏 祥 餓 晴 妥 飽
+
+## 2027-01-01 (戶 巳 㔾 小 舛 爫 graft)
+
+One part of each character below takes the Korean exam form, in the same way
+as in the section before: its strokes are replaced by the strokes of the same
+part in another character that already has the exam form.
+
+- 戶 in 啓 偏 肩 顧 遍 編, from 所: the first stroke falls from the upper right
+  to the lower left instead of running level from left to right.
+- 巳 in 港, from 巷, and in 胞 飽, from 抱: the upper left is closed (巳)
+  instead of open (己). Order: the folded stroke, the horizontal, then the
+  stroke that comes down the left side and turns along the bottom.
+- 遷: its lower part becomes 㔾, two strokes from 卷, instead of 己, three
+  strokes, and the single dot of its 辶 becomes two dots, as in the 2026-12-30
+  (辶 two_dots) section. The stroke count stays 15.
+- 小 in 削 鎖 肖, from 消: the strokes on both sides of the vertical fall
+  outwards instead of leaning towards it. The vertical does not change.
+- The right half of 舛 in 瞬 憐 隣 傑, from 舞: three strokes (a short
+  horizontal, a stroke that comes down and turns right, a long vertical)
+  instead of four. One stroke less.
+- 爫 in 緩, from 淨, as in the 爫 characters of the section before.
+- Shape. The outlines and medians are those of the pinned AnimCJK files: 所 消
+  of the Korean file, 巷 卷 淨 of the Japanese file, 舞 抱 of the Traditional
+  Chinese file. Each part is moved and scaled as a whole, its width and its
+  height separately. No other stroke changes, and the new strokes take the
+  place of the old ones in the order.
+- Each character has the Korean exam stroke count now.
+- 飽 遍 編 緩 were also changed in earlier sections. Their entries now have the
+  op of this section after the earlier ones, and the parts those sections left
+  have the exam form now.
+- Ops. In `tools/hanja_stroke_fixes.json`, each character's entry ends with one
+  `graft` op. In 遷 a `two_dots` op comes before it.
+
+글자: 港 傑 胞 啓 削 鎖 瞬 緩 遷 肖 編 偏 肩 顧 憐 隣 遍 飽

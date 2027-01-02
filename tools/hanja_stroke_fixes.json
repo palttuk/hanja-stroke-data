@@ -88,6 +88,56 @@
       ]
     },
     {
+      "char": "偏",
+      "source": "animcjk-ja",
+      "source_sha256": "e0e0c6c319d74df285cf85c2b52c0af1ce4d6aa6c5b9c3ba77e3b7e9f5c27563",
+      "ops": [
+        {
+          "type": "graft",
+          "start": 2,
+          "end": 2,
+          "from": "所",
+          "strokes": [
+            0,
+            0
+          ],
+          "scale": [
+            1.25,
+            0.96
+          ],
+          "at": [
+            60.9,
+            7.9
+          ]
+        }
+      ]
+    },
+    {
+      "char": "傑",
+      "source": "animcjk-ja",
+      "source_sha256": "9010e1cc9e5483c20821c8361ecfa9a7be93ada868c7e2f3a9c6166892dd373f",
+      "ops": [
+        {
+          "type": "graft",
+          "start": 5,
+          "end": 8,
+          "from": "舞",
+          "strokes": [
+            11,
+            13
+          ],
+          "scale": [
+            0.8,
+            0.84
+          ],
+          "at": [
+            62.6,
+            18.1
+          ]
+        }
+      ]
+    },
+    {
       "char": "僧",
       "source": "animcjk-ja",
       "source_sha256": "24009502137a78eb0eef17559ddd9afb5eb688715cf5f9798b583ec1536f1537",
@@ -206,6 +256,31 @@
       ]
     },
     {
+      "char": "削",
+      "source": "animcjk-ja",
+      "source_sha256": "461b89150c6ab8b9773d0dcf770ff4f83d0f5509b4d7c7a7d6fae8cef3afeb5f",
+      "ops": [
+        {
+          "type": "graft",
+          "start": 1,
+          "end": 2,
+          "from": "消",
+          "strokes": [
+            4,
+            5
+          ],
+          "scale": [
+            1.06,
+            1.18
+          ],
+          "at": [
+            21.4,
+            13.3
+          ]
+        }
+      ]
+    },
+    {
       "char": "勉",
       "source": "animcjk-zhhant",
       "source_sha256": "edc20ba4dc0a4fa21c97e888102994306853d29be13b8685757d4dd278074f80",
@@ -306,6 +381,31 @@
       "ops": [
         {
           "type": "use_source"
+        }
+      ]
+    },
+    {
+      "char": "啓",
+      "source": "animcjk-ja",
+      "source_sha256": "7f50eeba961e15b3d378df9260beca224bca8f784ae34bb4e5a6f0802bc684d2",
+      "ops": [
+        {
+          "type": "graft",
+          "start": 0,
+          "end": 0,
+          "from": "所",
+          "strokes": [
+            0,
+            0
+          ],
+          "scale": [
+            1.02,
+            0.87
+          ],
+          "at": [
+            37.5,
+            9.7
+          ]
         }
       ]
     },
@@ -737,6 +837,31 @@
       ]
     },
     {
+      "char": "憐",
+      "source": "animcjk-ja",
+      "source_sha256": "b3d75329f3813635eb31a78361a49fe2da1921575c896d6c43cfb5534010ff7a",
+      "ops": [
+        {
+          "type": "graft",
+          "start": 12,
+          "end": 15,
+          "from": "舞",
+          "strokes": [
+            11,
+            13
+          ],
+          "scale": [
+            0.9,
+            1.07
+          ],
+          "at": [
+            61.3,
+            55.9
+          ]
+        }
+      ]
+    },
+    {
       "char": "戀",
       "source": "animcjk-ja",
       "source_sha256": "8c3427fe180764e3358e4a71391ac35b1242a5cd9c7862ae864c8c88663691a8",
@@ -1096,6 +1221,31 @@
       ]
     },
     {
+      "char": "港",
+      "source": "animcjk-ja",
+      "source_sha256": "b34f68ffcb986ec55af70756db89f2d60d7c75aec641b51e6ce6d4d07a675f51",
+      "ops": [
+        {
+          "type": "graft",
+          "start": 9,
+          "end": 11,
+          "from": "巷",
+          "strokes": [
+            6,
+            8
+          ],
+          "scale": [
+            0.8,
+            0.88
+          ],
+          "at": [
+            47.5,
+            57.4
+          ]
+        }
+      ]
+    },
+    {
       "char": "漠",
       "source": "animcjk-ja",
       "source_sha256": "d5aea2f9a5e281938a198e93e2141d9cc95d1948552251852bef92a64b2f7a77",
@@ -1147,6 +1297,31 @@
           "at": [
             41.7,
             6.2
+          ]
+        }
+      ]
+    },
+    {
+      "char": "瞬",
+      "source": "animcjk-ja",
+      "source_sha256": "7e48c330391db504e5fe4e319baed9008a4f8d912d7493287087b3d4b35d3f03",
+      "ops": [
+        {
+          "type": "graft",
+          "start": 14,
+          "end": 17,
+          "from": "舞",
+          "strokes": [
+            11,
+            13
+          ],
+          "scale": [
+            0.86,
+            1.02
+          ],
+          "at": [
+            61.1,
+            52.8
           ]
         }
       ]
@@ -1639,6 +1814,24 @@
         {
           "type": "si_bottom",
           "start": 0
+        },
+        {
+          "type": "graft",
+          "start": 6,
+          "end": 6,
+          "from": "所",
+          "strokes": [
+            0,
+            0
+          ],
+          "scale": [
+            1.25,
+            0.96
+          ],
+          "at": [
+            63.8,
+            7.9
+          ]
         }
       ]
     },
@@ -1650,6 +1843,24 @@
         {
           "type": "si_bottom",
           "start": 0
+        },
+        {
+          "type": "graft",
+          "start": 6,
+          "end": 9,
+          "from": "淨",
+          "strokes": [
+            3,
+            6
+          ],
+          "scale": [
+            0.82,
+            0.9
+          ],
+          "at": [
+            68.0,
+            6.9
+          ]
         }
       ]
     },
@@ -1809,6 +2020,81 @@
           "type": "add_dot",
           "start": 0,
           "dot": "堵"
+        }
+      ]
+    },
+    {
+      "char": "肖",
+      "source": "animcjk-ja",
+      "source_sha256": "40959fc6e27248802bf2427b1f0d622a50212135108cbd19ddff15fe26a95e8f",
+      "ops": [
+        {
+          "type": "graft",
+          "start": 1,
+          "end": 2,
+          "from": "消",
+          "strokes": [
+            4,
+            5
+          ],
+          "scale": [
+            1.21,
+            1.19
+          ],
+          "at": [
+            31.9,
+            11.3
+          ]
+        }
+      ]
+    },
+    {
+      "char": "肩",
+      "source": "animcjk-ja",
+      "source_sha256": "4b4f5c4e328a11aa859dd1bfb5bcab9a5273ee40406800edd67142c9ffbfc4d5",
+      "ops": [
+        {
+          "type": "graft",
+          "start": 0,
+          "end": 0,
+          "from": "所",
+          "strokes": [
+            0,
+            0
+          ],
+          "scale": [
+            1.33,
+            0.78
+          ],
+          "at": [
+            51.8,
+            3.7
+          ]
+        }
+      ]
+    },
+    {
+      "char": "胞",
+      "source": "animcjk-ja",
+      "source_sha256": "7a36dddc8bf186797a87d88555d0163ada5cfca75796b6e4e15a92efe9094d7c",
+      "ops": [
+        {
+          "type": "graft",
+          "start": 6,
+          "end": 8,
+          "from": "抱",
+          "strokes": [
+            5,
+            7
+          ],
+          "scale": [
+            0.92,
+            1.0
+          ],
+          "at": [
+            50.2,
+            45.1
+          ]
         }
       ]
     },
@@ -2908,6 +3194,24 @@
           "type": "two_dots",
           "start": 9,
           "scale": 1.0
+        },
+        {
+          "type": "graft",
+          "start": 0,
+          "end": 0,
+          "from": "所",
+          "strokes": [
+            0,
+            0
+          ],
+          "scale": [
+            1.25,
+            0.96
+          ],
+          "at": [
+            60.9,
+            4.0
+          ]
         }
       ]
     },
@@ -2971,6 +3275,36 @@
           "at": [
             54.1,
             2.8
+          ]
+        }
+      ]
+    },
+    {
+      "char": "遷",
+      "source": "animcjk-ja",
+      "source_sha256": "385131c4d54c8e760c90e69e98bf90e6dead34cce05674f7c85f9bf8881a0160",
+      "ops": [
+        {
+          "type": "two_dots",
+          "start": 12,
+          "scale": 1.0
+        },
+        {
+          "type": "graft",
+          "start": 9,
+          "end": 11,
+          "from": "卷",
+          "strokes": [
+            6,
+            7
+          ],
+          "scale": [
+            0.74,
+            0.82
+          ],
+          "at": [
+            54.1,
+            52.9
           ]
         }
       ]
@@ -3041,6 +3375,31 @@
       ]
     },
     {
+      "char": "鎖",
+      "source": "animcjk-ja",
+      "source_sha256": "2db3b82c1bbbd4c284a617f87a34175a35b2ee55c90802638a1fd37640e0d073",
+      "ops": [
+        {
+          "type": "graft",
+          "start": 9,
+          "end": 10,
+          "from": "消",
+          "strokes": [
+            4,
+            5
+          ],
+          "scale": [
+            0.99,
+            1.1
+          ],
+          "at": [
+            52.1,
+            11.2
+          ]
+        }
+      ]
+    },
+    {
       "char": "鑑",
       "source": "animcjk-zhhant",
       "source_sha256": "1955f4d135f2c97f4715101c18393eb7663e41852b198d3e59b01e2c1f3d3199",
@@ -3088,6 +3447,31 @@
       ]
     },
     {
+      "char": "隣",
+      "source": "animcjk-ja",
+      "source_sha256": "596ad41c912203208f5fb009786eb6418fbea243db3b98cc97e3bf3ed30f8ba5",
+      "ops": [
+        {
+          "type": "graft",
+          "start": 12,
+          "end": 15,
+          "from": "舞",
+          "strokes": [
+            11,
+            13
+          ],
+          "scale": [
+            0.9,
+            1.07
+          ],
+          "at": [
+            61.3,
+            55.9
+          ]
+        }
+      ]
+    },
+    {
       "char": "難",
       "source": "animcjk-ja",
       "source_sha256": "f210e75708ad428c86a8af5bba62f752536de5d0f77649116ffeb50b707f100a",
@@ -3119,6 +3503,31 @@
           "at": [
             37.8,
             59.1
+          ]
+        }
+      ]
+    },
+    {
+      "char": "顧",
+      "source": "animcjk-ja",
+      "source_sha256": "9d357a9c34e557496c80927a485ac7f2aa43463e0e75f317dcf90b882625a017",
+      "ops": [
+        {
+          "type": "graft",
+          "start": 0,
+          "end": 0,
+          "from": "所",
+          "strokes": [
+            0,
+            0
+          ],
+          "scale": [
+            1.23,
+            0.78
+          ],
+          "at": [
+            35.5,
+            3.7
           ]
         }
       ]
@@ -3194,6 +3603,24 @@
           "at": [
             30.1,
             10.6
+          ]
+        },
+        {
+          "type": "graft",
+          "start": 11,
+          "end": 13,
+          "from": "抱",
+          "strokes": [
+            5,
+            7
+          ],
+          "scale": [
+            0.91,
+            0.89
+          ],
+          "at": [
+            51.1,
+            48.4
           ]
         }
       ]
